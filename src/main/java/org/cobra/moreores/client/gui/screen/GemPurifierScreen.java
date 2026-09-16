@@ -149,15 +149,6 @@ public class GemPurifierScreen extends AbstractGemMachineScreen<GemPurifierBlock
     }
 
     @Override
-    public void extractLabels(GuiGraphicsExtractor context, int mouseX, int mouseY) {
-        super.extractLabels(context, mouseX, mouseY);
-        String name = this.menu.blockEntity.getDisplayName().getString();
-        int x = 8;
-        int y = 8;
-        context.text(this.font, name, x, y, CommonColors.BLACK, false);
-    }
-
-    @Override
     public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
         super.extractBackground(context, mouseX, mouseY, delta);
         if(this.menu.getBlockEntity().energyStack().isEmpty()) {

@@ -55,8 +55,6 @@ public class GemCrystallizerBlockEntity extends AbstractGemMachineBlockEntity<Ge
 
     private long previousRemovedRadiantDustMilestone = 0;
 
-    private ItemStack lastPreviewResult = ItemStack.EMPTY;
-
     public int dustParticleCount = 0;
     public int maxDust = 10000;
     private int dustTick;

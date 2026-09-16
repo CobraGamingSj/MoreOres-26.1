@@ -14,7 +14,7 @@ import org.cobra.moreores.client.render.item.entity.GemArrowEntityRenderer;
 import org.cobra.moreores.client.render.item.model.GemArrowEntityModel;
 import org.cobra.moreores.networking.ModS2CNetworkRegistries;
 import org.cobra.moreores.world.block.entity.ModBlockEntityType;
-import org.cobra.moreores.world.entity.ModEntityTypes;
+import org.cobra.moreores.world.entity.ModEntityType;
 
 public class MoreOresClientModInitializer implements ClientModInitializer {
     
@@ -29,6 +29,6 @@ public class MoreOresClientModInitializer implements ClientModInitializer {
         BlockEntityRenderers.register(ModBlockEntityType.GEM_PURIFIER, GemPurifierBlockEntityRenderer::new);
         BlockEntityRenderers.register(ModBlockEntityType.GEM_CRYSTALLIZER, GemCrystallizerBlockEntityRenderer::new);
         ModelLayerRegistry.registerModelLayer(GemArrowEntityModel.ARROW, GemArrowEntityModel::getTexturedModelData);
-        EntityRenderers.register(ModEntityTypes.GEM_ARROW, GemArrowEntityRenderer::new);
+        EntityRenderers.register(ModEntityType.GEM_ARROW, GemArrowEntityRenderer::new);
     }
 }

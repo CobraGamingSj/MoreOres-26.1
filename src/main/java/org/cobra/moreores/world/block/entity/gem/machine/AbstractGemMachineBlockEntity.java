@@ -52,6 +52,8 @@ public abstract class AbstractGemMachineBlockEntity<P extends CustomPacketPayloa
     protected int maxRedstone = 10000;
     protected int redstoneTick;
 
+    protected ItemStack lastPreviewResult = ItemStack.EMPTY;
+
     protected long previousRemovedEnergyMilestone = 0;
     protected long previousRemovedRedstoneMilestone = 0;
 

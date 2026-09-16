@@ -251,6 +251,7 @@ public class MoreOresModInitializer implements ModInitializer {
             combatEventEntries.insertAfter(ModItems.RUBY_SPEAR, ModItems.SAPPHIRE_SPEAR);
             combatEventEntries.insertAfter(Items.NETHERITE_NAUTILUS_ARMOR, ModItems.RUBY_NAUTILUS_ARMOR);
             combatEventEntries.insertAfter(ModItems.RUBY_NAUTILUS_ARMOR, ModItems.SAPPHIRE_NAUTILUS_ARMOR);
+            combatEventEntries.insertAfter(ModItems.SAPPHIRE_NAUTILUS_ARMOR, ModItems.RADIANT_NAUTILUS_ARMOR);
 			combatEventEntries.insertAfter(Items.BOW, ModItems.RADIANT_BOW);
 			combatEventEntries.insertAfter(Items.ARROW, ModItems.GEM_ARROW);
 		});
