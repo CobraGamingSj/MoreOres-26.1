@@ -45,8 +45,8 @@ dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 
-//	implementation "me.shedaniel:RoughlyEnoughItems-api-fabric:26.2.820"
-//	implementation "me.shedaniel:RoughlyEnoughItems-fabric:26.2.820"
+	implementation "me.shedaniel:RoughlyEnoughItems-api-fabric:26.3.824"
+	implementation "me.shedaniel:RoughlyEnoughItems-fabric:26.3.824"
 
 	include api("dev.architectury:architectury-fabric:22.0.1")
 	compileOnly("me.shedaniel.cloth:basic-math:0.6.1")
