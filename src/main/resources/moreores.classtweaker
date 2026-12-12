@@ -1,10 +1,13 @@
 classTweaker v2 official
 
-accessible method net/minecraft/client/gui/GuiGraphicsExtractor innerBlit (Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIIIFFFFI)V
-extendable method net/minecraft/client/gui/screens/inventory/AbstractContainerScreen extractSlotHighlightBack (Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V
-extendable method net/minecraft/client/gui/screens/inventory/AbstractContainerScreen extractSlotHighlightFront (Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V
-extendable method net/minecraft/client/gui/screens/inventory/AbstractContainerScreen isHovering (Lnet/minecraft/world/inventory/Slot;DD)Z
+accessible method net/minecraft/client/gui/GuiGraphicsExtractor innerBlit (Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIIIFFFFI)V
 accessible method net/minecraft/client/gui/GuiGraphicsExtractor itemCount (Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V
+
+accessible field net/minecraft/client/gui/screens/Screen renderables Ljava/util/List;
+
+accessible field net/minecraft/client/gui/components/inventory/SlotWidget overrideItemStack Lnet/minecraft/world/item/ItemStack;
+accessible field net/minecraft/client/gui/components/inventory/SlotWidget containerWidth I
+accessible field net/minecraft/client/gui/components/inventory/SlotWidget overrideItemCount Ljava/lang/String;
 
 extend-enum net/minecraft/world/item/equipment/trim/TrimMaterials$Palette MOREORES_RUBY
 extend-enum net/minecraft/world/item/equipment/trim/TrimMaterials$Palette MOREORES_RADIANT

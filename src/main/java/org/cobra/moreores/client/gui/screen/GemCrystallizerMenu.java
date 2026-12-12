@@ -39,14 +39,14 @@ public class GemCrystallizerMenu extends AbstractGemMachineMenu<GemCrystallizerB
         this.context = ContainerLevelAccess.create(entity.getLevel(), entity.getBlockPos());
         this.containerData = containerData;
 
-        this.addSlot(new Slot(inventory, 0, 47, 22) {
+        this.addSlot(new Slot(inventory, 0, 47, 22, Slot.Section.CONTAINER) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return stack.is(ModItemTags.GEMSTONE_BLOCKS) || stack.is(ModItemTags.GEMSTONE);
             }
         }); // Input Before
 
-        this.addSlot(new Slot(inventory, 1, 87, 22) {
+        this.addSlot(new Slot(inventory, 1, 87, 22, Slot.Section.CONTAINER) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return stack.is(ModItemTags.GEMSTONE_BLOCKS) 
@@ -54,28 +54,28 @@ public class GemCrystallizerMenu extends AbstractGemMachineMenu<GemCrystallizerB
             }
         }); // Input After
 
-        this.addSlot(new Slot(inventory, 2, 64, 72) {
+        this.addSlot(new OutputSlot(inventory, 2, 64, 72, Slot.Section.CONTAINER) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return stack.is(ModItemTags.CRYSTALLIZED);
             }
         }); // Result
         
-        this.addSlot(new Slot(inventory, 3, 13, 21) {
+        this.addSlot(new Slot(inventory, 3, 13, 21, Slot.Section.CONTAINER) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return stack.is(ModItemTags.HAS_ENERGY);
             }
         }); // Energy Input
 
-        this.addSlot(new Slot(inventory, 4, 39, 59) {
+        this.addSlot(new Slot(inventory, 4, 39, 59, Slot.Section.CONTAINER) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return stack.is(ModItems.RADIANT_DUST);
             }
         }); // Radiant Slot
 
-        this.addSlot(new Slot(inventory, 5, 92, 59)); // Redstone Slot
+        this.addSlot(new Slot(inventory, 5, 92, 59, Slot.Section.CONTAINER)); // Redstone Slot
         
         addSecondAdditionalInventory(inventory);
 
@@ -88,7 +88,7 @@ public class GemCrystallizerMenu extends AbstractGemMachineMenu<GemCrystallizerB
     @Override
     public void addSecondAdditionalInventory(Container playerInventory) {
         for (int i = 0; i < 5; ++i) {
-            this.addSlot(new Slot(playerInventory, 6 + i, 179, 97 + i * 18));
+            this.addSlot(new Slot(playerInventory, 6 + i, 179, 97 + i * 18, Slot.Section.CONTAINER));
         }
     }
 

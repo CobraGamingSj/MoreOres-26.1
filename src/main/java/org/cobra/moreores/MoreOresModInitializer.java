@@ -33,7 +33,6 @@ import org.cobra.moreores.recipe.ModRecipeSerializer;
 import org.cobra.moreores.recipe.ModRecipeType;
 import org.cobra.moreores.recipe.book.ModRecipeBookCategories;
 import org.cobra.moreores.recipe.display.ModRecipeDisplays;
-import org.cobra.moreores.sound.ModSoundType;
 import org.cobra.moreores.util.VanillaLootModifiers;
 import org.cobra.moreores.village.ModVillagerProfessions;
 import org.cobra.moreores.world.block.ModBlocks;
@@ -68,7 +67,10 @@ public class MoreOresModInitializer implements ModInitializer {
 		}
 		return builder.toString();
 	}
-	
+
+	public static int clamp(final int value, final int min, final int max) {
+		return Math.min(Math.max(value, min), max);
+	}
 
 	// Gemstones Item Group
 	public static final CreativeModeTab GEMSTONES = FabricCreativeModeTab.builder()
@@ -328,10 +330,6 @@ public class MoreOresModInitializer implements ModInitializer {
 
 		// ModBlocks Registry
 		ModBlocks.register();
-
-
-		// ModSounds & ModBlockSoundGroups Registry
-		ModSoundType.register();
 
 
 		// WorldGeneration Registry

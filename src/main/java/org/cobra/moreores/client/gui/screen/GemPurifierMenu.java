@@ -10,11 +10,11 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import org.cobra.moreores.networking.block.data.GemPurifierDataSynchronizer;
+import org.cobra.moreores.tags.ModItemTags;
 import org.cobra.moreores.world.block.ModBlocks;
 import org.cobra.moreores.world.block.entity.gem.machine.GemPurifierBlockEntity;
 import org.cobra.moreores.world.item.ModItems;
-import org.cobra.moreores.networking.block.data.GemPurifierDataSynchronizer;
-import org.cobra.moreores.tags.ModItemTags;
 
 public class GemPurifierMenu extends AbstractGemMachineMenu<GemPurifierBlockEntity> {
     private final Container inventory;
@@ -36,28 +36,28 @@ public class GemPurifierMenu extends AbstractGemMachineMenu<GemPurifierBlockEnti
         this.context = ContainerLevelAccess.create(blockEntity.getLevel(), blockEntity.getBlockPos());
         this.containerData = containerData;
 
-        this.addSlot(new Slot(inventory, 0, 79, 11) {
+        this.addSlot(new Slot(inventory, 0, 79, 11, Slot.Section.CONTAINER) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return stack.is(ModItemTags.RAW_GEMSTONE) || stack.is(ModItemTags.RAW_GEMSTONE_BLOCKS);
             }
         }); // Input
-        this.addSlot(new Slot(inventory, 1, 75, 61) {
+        this.addSlot(new OutputSlot(inventory, 1, 75, 61, Slot.Section.CONTAINER) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return stack.is(ModItemTags.GEMSTONE) || stack.is(ModItemTags.GEMSTONE_BLOCKS);
             }
         }); // Result
-        this.addSlot(new Slot(inventory, 2, 40, 20) {
+        this.addSlot(new Slot(inventory, 2, 40, 20, Slot.Section.CONTAINER) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return stack.is(ModItemTags.HAS_ENERGY);
             }
         }); // Energy Input
         
-        this.addSlot(new Slot(inventory, 3, 12, 20)); // Water Source
+        this.addSlot(new Slot(inventory, 3, 12, 20, Slot.Section.CONTAINER)); // Water Source
         
-        this.addSlot(new Slot(inventory, 4, 109, 33)); // Redstone Source
+        this.addSlot(new Slot(inventory, 4, 109, 33, Slot.Section.CONTAINER)); // Redstone Source
 
         addFirstAdditionalInventory(inventory);
 
@@ -147,7 +147,7 @@ public class GemPurifierMenu extends AbstractGemMachineMenu<GemPurifierBlockEnti
     public void addPlayerGenericInventory(Inventory playerInventory) {
         for (int i = 0; i < 9; ++i) {
             for (int l = 0; l < 3; ++l) {
-                this.addSlot(new Slot(playerInventory, i * 3 + l + 9, 142 + l * 18, 11 + i * 18));
+                this.addSlot(new Slot(playerInventory, i * 3 + l + 9, 142 + l * 18, 11 + i * 18, Slot.Section.INVENTORY));
             }
         }
     }
@@ -155,13 +155,13 @@ public class GemPurifierMenu extends AbstractGemMachineMenu<GemPurifierBlockEnti
     @Override
     public void addPlayerHotbarInventory(Inventory playerInventory) {
         for (int i = 0; i < 9; ++i) {
-            this.addSlot(new Slot(playerInventory, i, 201, 11 + i * 18));
+            this.addSlot(new Slot(playerInventory, i, 201, 11 + i * 18, Slot.Section.HOTBAR));
         }
     }
 
     public void addFirstAdditionalInventory(Container playerInventory) {
         for (int i = 0; i < 12; ++i) {
-            this.addSlot(new Slot(playerInventory, 5 + i, 6 + i * 18, 178));
+            this.addSlot(new Slot(playerInventory, 5 + i, 6 + i * 18, 178, Slot.Section.CONTAINER));
         }
     }
 }

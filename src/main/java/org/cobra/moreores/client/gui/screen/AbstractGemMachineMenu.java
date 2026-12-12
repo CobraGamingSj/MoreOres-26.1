@@ -7,6 +7,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
+import org.cobra.moreores.MoreOresModInitializer;
 import org.cobra.moreores.world.block.entity.gem.machine.AbstractGemMachineBlockEntity;
 import org.jspecify.annotations.Nullable;
 import team.reborn.energy.api.base.SimpleEnergyStorage;
@@ -29,7 +30,7 @@ public abstract class AbstractGemMachineMenu<T extends AbstractGemMachineBlockEn
     public void addPlayerGenericInventory(Inventory playerInventory) {
         for (int i = 0; i < 3; ++i) {
             for (int l = 0; l < 9; ++l) {
-                this.addSlot(new Slot(playerInventory, l + i * 9 + 9, 8 + l * 18, 115 + i * 18));
+                this.addSlot(new Slot(playerInventory, l + i * 9 + 9, 8 + l * 18, 115 + i * 18, Slot.Section.INVENTORY));
             }
         }
     }
@@ -42,19 +43,19 @@ public abstract class AbstractGemMachineMenu<T extends AbstractGemMachineBlockEn
     @Override
     public void addPlayerHotbarInventory(Inventory playerInventory) {
         for (int i = 0; i < 9; ++i) {
-            this.addSlot(new Slot(playerInventory, i, 8 + i * 18, 173));
+            this.addSlot(new Slot(playerInventory, i, 8 + i * 18, 173, Slot.Section.HOTBAR));
         }
     }
 
     public void addFirstAdditionalInventory(Container playerInventory) {
         for (int i = 0; i < 8; ++i) {
-            this.addSlot(new Slot(playerInventory, 5 + i, 26 + i * 18, 95));
+            this.addSlot(new Slot(playerInventory, 5 + i, 26 + i * 18, 95, Slot.Section.CONTAINER));
         }
     }
 
     public void addSecondAdditionalInventory(Container playerInventory) {
         for (int i = 0; i < 4; ++i) {
-            this.addSlot(new Slot(playerInventory, 13 + i, 179, 115 + i * 18));
+            this.addSlot(new Slot(playerInventory, 13 + i, 179, 115 + i * 18, Slot.Section.CONTAINER));
         }
     }
 
@@ -73,6 +74,6 @@ public abstract class AbstractGemMachineMenu<T extends AbstractGemMachineBlockEn
         if (maxEnergy == 0 || energy == 0)
             return 0.0F;
 
-        return Mth.clamp((float) energy / (float) maxEnergy, 0.0F, 1.0F);
+        return Math.clamp((float) energy / (float) maxEnergy, 0.0F, 1.0F);
     }
 }

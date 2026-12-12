@@ -1,7 +1,7 @@
 package org.cobra.moreores.client.gui.util;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -30,7 +30,7 @@ public class MenuFluidSpriteRenderer {
                 float maxU = sprite.getU1();
                 float maxV = sprite.getV1();
 
-                extractor.innerBlit(RenderPipelines.GUI_TEXTURED, atlasId, x1, x2, y1, y2, minU, maxU, minV, maxV, ARGB.colorFromFloat(alpha, red, green, bblue));
+                extractor.innerBlit(GuiPipeline.TEXTURED, atlasId, x1, x2, y1, y2, minU, maxU, minV, maxV, ARGB.colorFromFloat(alpha, red, green, bblue));
             }
 
             if(yRemainder > 0) {
@@ -41,7 +41,7 @@ public class MenuFluidSpriteRenderer {
                 float maxU = sprite.getU1();
                 float maxV = minV + (sprite.getV1() - minV) * ((float) yRemainder / spriteHeight);
 
-                extractor.innerBlit(RenderPipelines.GUI_TEXTURED, atlasId, x1, x2, y1, y2, minU, maxU, minV, maxV, ARGB.colorFromFloat(alpha, red, green, bblue));
+                extractor.innerBlit(GuiPipeline.TEXTURED, atlasId, x1, x2, y1, y2, minU, maxU, minV, maxV, ARGB.colorFromFloat(alpha, red, green, bblue));
             }
         }
 
@@ -55,7 +55,7 @@ public class MenuFluidSpriteRenderer {
                 float maxU = minU + (sprite.getU1() - minU) * ((float) xRemainder / spriteWidth);
                 float maxV = sprite.getV1();
 
-                extractor.innerBlit(RenderPipelines.GUI_TEXTURED, atlasId, x1, x2, y1, y2, minU, maxU, minV, maxV, ARGB.colorFromFloat(alpha, red, green, bblue));
+                extractor.innerBlit(GuiPipeline.TEXTURED, atlasId, x1, x2, y1, y2, minU, maxU, minV, maxV, ARGB.colorFromFloat(alpha, red, green, bblue));
             }
 
             if(yRemainder > 0) {
@@ -66,7 +66,7 @@ public class MenuFluidSpriteRenderer {
                 float maxU = minU + (sprite.getU1() - minU) * ((float) xRemainder / spriteWidth);
                 float maxV = minV + (sprite.getV1() - minV) * ((float) yRemainder / spriteHeight);
 
-                extractor.innerBlit(RenderPipelines.GUI_TEXTURED, atlasId, x1, x2, y1, y2, minU, maxU, minV, maxV, ARGB.colorFromFloat(alpha, red, green, bblue));
+                extractor.innerBlit(GuiPipeline.TEXTURED, atlasId, x1, x2, y1, y2, minU, maxU, minV, maxV, ARGB.colorFromFloat(alpha, red, green, bblue));
             }
         }
     }

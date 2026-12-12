@@ -52,10 +52,10 @@ public class ModOreFeatures {
     public static final ResourceKey<Feature> ORE_ECLIPSE_GEM = ModFeatures.of("ore_eclipse_gem");
 
     public static void bootstrap(BootstrapContext<Feature> context) {
-        RuleTest stoneOreReplaceables = RuleTest.either(
+        RuleTest stoneOreReplaceables = RuleTest.anyOf(
                 new TagMatchTest(BlockTags.HEIGHT_SPECIFIC_ORE_REPLACEABLES), HeightMatchTest.min(0), new TagMatchTest(BlockTags.STONE_ORE_REPLACEABLES)
         );
-        RuleTest deepslateOreReplaceables = RuleTest.either(
+        RuleTest deepslateOreReplaceables = RuleTest.anyOf(
                 new TagMatchTest(BlockTags.HEIGHT_SPECIFIC_ORE_REPLACEABLES), HeightMatchTest.max(8), new TagMatchTest(BlockTags.DEEPSLATE_ORE_REPLACEABLES)
         );
         List<BlockReplacement> rubyList = List.of(

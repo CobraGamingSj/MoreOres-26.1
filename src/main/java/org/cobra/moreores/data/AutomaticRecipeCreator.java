@@ -2,6 +2,7 @@ package org.cobra.moreores.data;
 
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.minecraft.advancements.Advancement;
+import net.minecraft.data.recipes.packs.VanillaRecipeProvider;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.CookingBookCategory;
@@ -32,6 +33,7 @@ import net.minecraft.world.level.block.Blocks;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import java.util.stream.Stream;
 
 public class AutomaticRecipeCreator extends FabricRecipeProvider {
     private static final Map<Item, SmithingData> SMITHING_DATA = Map.ofEntries(
@@ -294,7 +296,7 @@ public class AutomaticRecipeCreator extends FabricRecipeProvider {
                         .unlockedBy(getHasName(ModBlocks.GEM_PURIFIER_BLOCK.asItem()), has(ModBlocks.GEM_PURIFIER_BLOCK.asItem()))
                         .save(output, getSimpleRecipeName(ModBlocks.GEM_CRYSTALLIZER_BLOCK.asItem()));
 
-                trimSmithing(ModItems.GUARDIAN_ARMOR_TRIM_SMITHING_TEMPLATE,
+                trimSmithing(ResourceHelper.obtainKey(ModItems.GUARDIAN_ARMOR_TRIM_SMITHING_TEMPLATE),
                         ModArmorTrimPatterns.GUARDIAN, ResourceKey.create(Registries.RECIPE, Identifier.withDefaultNamespace(getItemName(ModItems.GUARDIAN_ARMOR_TRIM_SMITHING_TEMPLATE) + "_smithing_trim")));
 
                 GemCrystallizerRecipeBuilder.quartsidian()

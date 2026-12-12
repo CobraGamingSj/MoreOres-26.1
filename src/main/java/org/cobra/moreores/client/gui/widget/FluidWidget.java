@@ -44,7 +44,7 @@ public class FluidWidget implements Renderable, LayoutElement {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float deltaTicks) {
+    public void extractRenderState(GuiGraphicsExtractor extractor) {
         long amount = this.fluidStorage.amount;
         if(amount <= 0) return;
         Fluid fluid = this.fluidStorage.variant.getFluid();
@@ -65,12 +65,12 @@ public class FluidWidget implements Renderable, LayoutElement {
         float blue = (tintColor & 0xFF) /255F;
         MenuFluidSpriteRenderer.extractTiledFluidSprite(extractor, sprite, this.x, this.y + this.height - fluidHeight, this.width, fluidHeight, 1F, red, green, blue);
 
-        if(isPointWithinBounds(this.x, this.y, this.width, this.height, mouseX, mouseY)) {
-            drawTooltip(extractor, mouseX, mouseY);
+        if(isPointWithinBounds(this.x, this.y, this.width, this.height, extractor.mouseX(), extractor.mouseY())) {
+            drawTooltip(extractor);
         }
     }
 
-    protected void drawTooltip(GuiGraphicsExtractor extractor, int mouseX, int  mouseY) {
+    protected void drawTooltip(GuiGraphicsExtractor extractor) {
         Fluid fluid = this.fluidStorage.variant.getFluid();
         long fluidAmount = this.fluidStorage.getAmount();
         long fluidCapacity = this.fluidStorage.getCapacity();
@@ -81,7 +81,7 @@ public class FluidWidget implements Renderable, LayoutElement {
                     Component.translatable(fluid.defaultFluidState().createLegacyBlock().getBlock().getDescriptionId()),
                     Component.literal("%s / %s mB".formatted(FluidStack.convertDropletsToMb(fluidAmount), FluidStack.convertDropletsToMb(fluidCapacity))).withStyle(ChatFormatting.BLUE)
             );
-            extractor.setComponentTooltipForNextFrame(textRenderer, texts, mouseX, mouseY);
+            extractor.setComponentTooltipForNextFrame(textRenderer, texts, extractor.mouseX(), extractor.mouseY());
         }
     }
 
