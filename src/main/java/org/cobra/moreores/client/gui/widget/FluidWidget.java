@@ -63,11 +63,11 @@ public class FluidWidget implements Renderable, LayoutElement {
         MenuFluidSpriteRenderer.extractTiledFluidSprite(extractor, sprite, this.x, this.y + this.height - fluidHeight, this.width, fluidHeight, 1F, red, green, blue);
 
         if(isPointWithinBounds(this.x, this.y, this.width, this.height, mouseX, mouseY)) {
-            drawTooltip(extractor, mouseX, mouseY);
+            tooltip(extractor, mouseX, mouseY);
         }
     }
 
-    protected void drawTooltip(GuiGraphicsExtractor extractor, int mouseX, int  mouseY) {
+    protected void tooltip(GuiGraphicsExtractor extractor, int mouseX, int  mouseY) {
         Fluid fluid = this.fluidStorage.variant.getFluid();
         long fluidAmount = this.fluidStorage.getAmount();
         long fluidCapacity = this.fluidStorage.getCapacity();

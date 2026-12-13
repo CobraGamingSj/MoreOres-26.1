@@ -14,18 +14,12 @@ import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Recipe;
-import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.item.crafting.RecipeInput;
-import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import org.cobra.moreores.client.gui.screen.GemPurifierMenu;
-import org.cobra.moreores.networking.block.data.ScreenGhostRenderingS2CPacket;
-import org.cobra.moreores.recipe.GemPurifierRecipe;
+import org.cobra.moreores.networking.block.data.GemMachineEnergyDataPayload;
 import org.cobra.moreores.tags.ModItemTags;
 import org.cobra.moreores.world.block.entity.ImplementedInventory;
 import org.cobra.moreores.world.block.entity.TickableBlockEntity;
@@ -33,10 +27,7 @@ import org.cobra.moreores.world.item.ModItems;
 import org.cobra.moreores.world.item.util.impl.CrystallizationGemstones;
 import org.cobra.moreores.world.item.util.impl.IGemstone;
 import org.cobra.moreores.world.item.util.impl.PurificationGemstones;
-import org.cobra.moreores.networking.block.data.GemMachineEnergyDataPayload;
 import team.reborn.energy.api.base.SimpleEnergyStorage;
-
-import java.util.Optional;
 
 public abstract class AbstractGemMachineBlockEntity<P extends CustomPacketPayload> extends BlockEntity implements ExtendedMenuProvider<P>, ImplementedInventory, TickableBlockEntity {
     protected final NonNullList<ItemStack> main;
@@ -90,6 +81,8 @@ public abstract class AbstractGemMachineBlockEntity<P extends CustomPacketPayloa
         view.storeNullable("EnergyState", MachineStatus.EnergyState.CODEC, energyState);
         view.putInt("Redstone", redstone);
         view.putInt("RedstoneTick", redstoneTick);
+        view.putLong("PreviousRemovedEnergyMilestone", previousRemovedEnergyMilestone);
+        view.putLong("PreviousRemovedRedstoneMilestone", previousRemovedRedstoneMilestone);
     }
 
     @Override
@@ -102,6 +95,8 @@ public abstract class AbstractGemMachineBlockEntity<P extends CustomPacketPayloa
         energyStorage.amount = view.getLongOr("Energy", 0);
         machineStatus = view.read("PolishingState", MachineStatus.CODEC).orElse(MachineStatus.IDLE);
         energyState = view.read("EnergyState", MachineStatus.EnergyState.CODEC).orElse(MachineStatus.EnergyState.IDLE);
+        previousRemovedEnergyMilestone = view.getLongOr("PreviousRemovedEnergyMilestone", 0);
+        previousRemovedRedstoneMilestone = view.getLongOr("PreviousRemovedRedstoneMilestone", 0);
     }
 
     public int getInitialProgress() {
@@ -177,7 +172,7 @@ public abstract class AbstractGemMachineBlockEntity<P extends CustomPacketPayloa
         long [] milestones = {1000000, 2000000, 3000000, 4000000, 5000000, 6000000, 7000000, 8000000, 9000000, 10000000};
 
         for(long milestone : milestones) {
-            if(energy == milestone && previousRemovedEnergyMilestone < milestone) {
+            if(energy >= milestone && previousRemovedEnergyMilestone < milestone) {
                 this.removeItem(energySlot, 1);
                 previousRemovedEnergyMilestone = milestone;
                 break;
@@ -195,7 +190,7 @@ public abstract class AbstractGemMachineBlockEntity<P extends CustomPacketPayloa
         int [] milestones = {1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000};
 
         for(long milestone : milestones) {
-            if(amount == milestone && previousRemovedRedstoneMilestone < milestone) {
+            if(amount >= milestone && previousRemovedRedstoneMilestone < milestone) {
                 this.removeItem(slot, 1);
                 previousRemovedRedstoneMilestone = milestone;
                 break;

@@ -172,6 +172,7 @@ public class GemPurifierBlockEntity extends AbstractGemMachineBlockEntity<GemPur
         view.storeNullable("gem_purifier.fluidAmount.variant", FluidVariant.CODEC, fluidStorage.variant);
         view.storeNullable("WaterState", FluidState.CODEC, fluidState);
         view.storeNullable("GemType", PurificationGemstones.CODEC, gemstone());
+        view.putLong("PreviousRemovedFluidMilestone", previousRemovedFluidMilestone);
     }
 
     @Override
@@ -182,6 +183,7 @@ public class GemPurifierBlockEntity extends AbstractGemMachineBlockEntity<GemPur
         fluidStorage.variant = view.read("gem_purifier.fluidAmount.variant", FluidVariant.CODEC).orElse(FluidVariant.blank());
         fluidState = view.read("WaterState", FluidState.CODEC).orElse(FluidState.IDLE);
         gemstone = view.read("GemType", PurificationGemstones.CODEC).orElse(PurificationGemstones.NONE);
+        previousRemovedFluidMilestone = view.getLongOr("PreviousRemovedFluidMilestone", 0);
     }
 
     @Override
@@ -367,7 +369,7 @@ public class GemPurifierBlockEntity extends AbstractGemMachineBlockEntity<GemPur
         long [] milestones = {81000, 162000, 243000, 324000, 405000, 486000, 567000, 648000, 729000, 810000};
 
         for(long milestone : milestones) {
-            if(water == milestone && previousRemovedFluidMilestone < milestone) {
+            if(water >= milestone && previousRemovedFluidMilestone < milestone) {
                 this.removeItem(WATER_SOURCE_SLOT, 1);
                 this.setItem(WATER_SOURCE_SLOT, new ItemStack(Items.BUCKET, 1));
                 previousRemovedFluidMilestone = milestone;
@@ -393,6 +395,7 @@ public class GemPurifierBlockEntity extends AbstractGemMachineBlockEntity<GemPur
         this.setItem(RESULT_SLOT, new ItemStack(recipe.value().getResult().getItem(),
                 this.resultStack().getCount() + recipe.value().getResult().getCount()));
     }
+
     private boolean hasPurificationEnded() {
         return getInitialProgress() >= maxProgressTick;
     }
