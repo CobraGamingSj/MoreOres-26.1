@@ -81,6 +81,8 @@ public abstract class AbstractGemMachineBlockEntity<P extends CustomPacketPayloa
         view.storeNullable("EnergyState", MachineStatus.EnergyState.CODEC, energyState);
         view.putInt("Redstone", redstone);
         view.putInt("RedstoneTick", redstoneTick);
+        view.putLong("PreviousRemovedEnergyMilestone", previousRemovedEnergyMilestone);
+        view.putLong("PreviousRemovedRedstoneMilestone", previousRemovedRedstoneMilestone);
     }
 
     @Override
@@ -93,6 +95,8 @@ public abstract class AbstractGemMachineBlockEntity<P extends CustomPacketPayloa
         energyStorage.amount = view.getLongOr("Energy", 0);
         machineStatus = view.read("PolishingState", MachineStatus.CODEC).orElse(MachineStatus.IDLE);
         energyState = view.read("EnergyState", MachineStatus.EnergyState.CODEC).orElse(MachineStatus.EnergyState.IDLE);
+        previousRemovedEnergyMilestone = view.getLongOr("PreviousRemovedEnergyMilestone", 0);
+        previousRemovedRedstoneMilestone = view.getLongOr("PreviousRemovedRedstoneMilestone", 0);
     }
 
     public int getInitialProgress() {

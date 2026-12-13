@@ -137,25 +137,6 @@ public class GemCrystallizerScreen extends AbstractGemMachineScreen<GemCrystalli
     }
 
     @Override
-    protected void extractSlot(GuiGraphicsExtractor graphics, Slot slot, int mouseX, int mouseY) {
-        if(slot.index == 2) {
-            graphics.pose().pushMatrix();
-
-            graphics.pose().translate(slot.x, slot.y);
-            graphics.pose().scale(1.5f, 1.5f);
-
-            if(!slot.getItem().isEmpty()) {
-                graphics.item(slot.getItem(), 0, 0);
-                graphics.itemCount(this.font, slot.getItem(), slot.x - 75, slot.y - 61, null);
-            }
-
-            graphics.pose().popMatrix();
-            return;
-        }
-        super.extractSlot(graphics, slot, mouseX, mouseY);
-    }
-
-    @Override
     public void extractBackground(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float delta) {
         super.extractBackground(extractor, mouseX, mouseY, delta);
         renderRadiantDust(extractor, this.leftPos, this.topPos);
@@ -165,24 +146,6 @@ public class GemCrystallizerScreen extends AbstractGemMachineScreen<GemCrystalli
         if(this.menu.getBlockEntity().ingredientStack().isEmpty() && this.menu.getBlockEntity().ingredientAfterStack().isEmpty()) {
             this.inputBeforeIngotSlotIcon.extractRenderState(this.menu, extractor, delta, this.leftPos, this.topPos);
             this.inputAfterIngotSlotIcon.extractRenderState(this.menu, extractor, delta, this.leftPos, this.topPos);
-        }
-        ItemStack resultStack = this.previewResultStack;
-        Slot outputSlot = this.menu.getSlot(2);
-
-        int x = this.leftPos + outputSlot.x;
-        int y = this.topPos + outputSlot.y;
-
-        if(outputSlot.getItem().isEmpty()) {
-            Matrix3x2fStack matrixStack = extractor.pose();
-            matrixStack.pushMatrix();
-            matrixStack.translate(x, y);
-            matrixStack.scale(1.5f, 1.5f);
-            extractor.fakeItem(resultStack, 0, 0);
-            matrixStack.popMatrix();
-
-            if (isHovering(outputSlot, mouseX, mouseY)) {
-                extractor.setTooltipForNextFrame(this.font, Component.literal("Result: " + resultStack.getItemName().getString()), mouseX, mouseY);
-            }
         }
     }
 

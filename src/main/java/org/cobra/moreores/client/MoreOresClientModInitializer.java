@@ -21,6 +21,7 @@ public class MoreOresClientModInitializer implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
          ModS2CNetworkRegistries.registerClientS2C();
+         NotificationClient.initialize();
 
 //         ModKeyMappings.register();
 //
