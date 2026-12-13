@@ -1,13 +1,11 @@
 package org.cobra.moreores.client.gui.screen;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
-import org.cobra.moreores.MoreOresModInitializer;
 import org.cobra.moreores.world.block.entity.gem.machine.AbstractGemMachineBlockEntity;
 import org.jspecify.annotations.Nullable;
 import team.reborn.energy.api.base.SimpleEnergyStorage;

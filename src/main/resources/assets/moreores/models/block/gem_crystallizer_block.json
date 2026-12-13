@@ -8,7 +8,7 @@
 		"energy_tray": "moreores:block/gem_crystallizer/tray_energy",
 		"tray": "moreores:block/gem_crystallizer/tray",
 		"body": "moreores:block/gem_crystallizer/body",
-		"particle": "moreores:block/gem_purifier/gem_purifier_break"
+		"particle": "moreores:block/gem_purifier/body"
 	},
 	"elements": [
 		{

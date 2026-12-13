@@ -153,103 +153,79 @@ public abstract class AbstractGemMachineScreen<T extends AbstractGemMachineBlock
         extractor.blitSprite(GuiPipeline.TEXTURED, REI_HELP, i - 30, j, 25, 20);
     }
 
-    private boolean isOutputSlot(Slot slot) {
-        return (this.menu instanceof GemPurifierMenu && slot.index == 1) || (this.menu instanceof GemCrystallizerMenu && slot.index == 2);
-    }
-
     @Override
     protected void updateSlotWidgets() {
         List<SlotWidget> widgets = new ArrayList<>();
         for (Slot slot : this.menu.slots) {
-            widgets.add(new SlotWidget(slot, this.minecraft, this.imageWidth, this.leftPos, this.topPos, SlotWidget.defaultTooltip(this.minecraft)) {
+            boolean output = slot instanceof OutputSlot;
+            SlotWidget widget = new SlotWidget(slot, this.minecraft, this.imageWidth, this.leftPos, this.topPos, SlotWidget.defaultTooltip(this.minecraft)) {
                 @Override
                 protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
-                    if(menu instanceof AbstractGemMachineMenu<?> && slot instanceof OutputSlot) {
-                        if (slot.isActive()) {
-                            int itemX = slot.x + 2;
-                            int itemY = slot.y + 2;
-                            this.extractSlotHighlight(graphics, SLOT_HIGHLIGHT_BACK_SPRITE_);
-                            ItemStack itemStackToRender = overrideItemStack != null ? overrideItemStack : slot.getItem();
-                            if (itemStackToRender.isEmpty()) {
-                                Identifier icon = slot.getNoItemIcon();
-                                if (icon != null) {
-                                    graphics.blitSprite(GuiPipeline.TEXTURED, icon, itemX, itemY, 24, 24);
-                                    this.extractSlotHighlight(graphics, SLOT_HIGHLIGHT_FRONT_SPRITE_);
-                                    return;
-                                }
-                            }
-
-                            if (overrideItemStack != null) {
-                                graphics.fill(itemX, itemY, itemX + 24, itemY + 24, -2130706433);
-                            }
-
-                            int seed = slot.x + slot.y * containerWidth;
-                            if (slot.isFake()) {
-                                graphics.fakeItem(itemStackToRender, itemX, itemY, seed);
-                            } else {
-                                graphics.item(itemStackToRender, itemX, itemY, seed);
-                            }
-
-                            graphics.itemDecorations(font, itemStackToRender, itemX, itemY, overrideItemCount);
-                            this.extractSlotHighlight(graphics, SLOT_HIGHLIGHT_FRONT_SPRITE_);
-                        }
+                    if(!output) {
+                        super.extractWidgetRenderState(graphics);
                         return;
                     }
-                    super.extractWidgetRenderState(graphics);
+                    if (slot.isActive()) {
+                        int itemX = getX() - 3;
+                        int itemY = getY() - 3;
+                        this.extractSlotHighlight(graphics, SLOT_HIGHLIGHT_BACK_SPRITE_);
+                        ItemStack itemStackToRender = overrideItemStack != null ? overrideItemStack : slot.getItem();
+                        if (itemStackToRender.isEmpty()) {
+                            Identifier icon = slot.getNoItemIcon();
+                            if (icon != null) {
+                                graphics.blitSprite(GuiPipeline.TEXTURED, icon, itemX, itemY, 24, 24);
+                                this.extractSlotHighlight(graphics, SLOT_HIGHLIGHT_FRONT_SPRITE_);
+                                return;
+                            }
+                        }
+                        if (overrideItemStack != null) {
+                            graphics.fill(itemX, itemY, itemX + 24, itemY + 24, -2130706433);
+                        }
+                        int seed = slot.x + slot.y * containerWidth;
+                        graphics.pose().pushMatrix();
+                        graphics.pose().translate(itemX, itemY);
+                        graphics.pose().scale(1.5f, 1.5f);
+                        if (slot.isFake()) {
+                            graphics.fakeItem(itemStackToRender, 0, 0, seed);
+                        } else {
+                            graphics.item(itemStackToRender, 0, 0, seed);
+                        }
+                        graphics.itemDecorations(font, itemStackToRender, 0, 0, overrideItemCount);
+                        graphics.pose().popMatrix();
+                        this.extractSlotHighlight(graphics, SLOT_HIGHLIGHT_FRONT_SPRITE_);
+                    }
                 }
 
                 @Override
                 protected void extractSlotHighlight(final GuiGraphicsExtractor graphics, final Identifier highlightSprite) {
                     boolean keyboardFocused = this.isFocused() && this.minecraft.getLastInputType().isKeyboard();
-                    if (keyboardFocused || this.isHovered() && slot.isHighlightable() && menu instanceof AbstractGemMachineMenu<?> && slot instanceof OutputSlot) {
-                        graphics.blitSprite(GuiPipeline.TEXTURED, highlightSprite, slot.x - 4, slot.y - 4, 32, 32);
+                    if(output) {
+                        if (keyboardFocused || (this.isHovered() && slot.isHighlightable())) {
+                            graphics.blitSprite(GuiPipeline.TEXTURED, highlightSprite, getX(), getY(), 32, 32);
+                        }
                         return;
                     }
                     super.extractSlotHighlight(graphics, highlightSprite);
                 }
-            });
-        }
+            };
 
-        super.updateSlotWidgets();
-    }
-
-    public boolean isHovering(Slot slot, int xm, int ym) {
-        if(slot instanceof OutputSlot) {
-            return this.isHovering(slot.x, slot.y, 32, 32, xm, ym);
-        }
-        return super.isHovering(slot.x, slot.y, 24, 24, xm, ym);
-    }
-
-//    protected boolean isHovering(int x, int y, int width, int height, double mouseX, double mouseY) {
-//        Slot slot = getHoveredSlot().slot();
-//        if(getHoveredSlot() == null && isOutputSlot(getHoveredSlot().slot())) {
-//            return this.isHovering(slot.x, slot.y, 24, 24, mouseX, mouseY);
-//        }
-//        return super.isHovering(slot.x, slot.y, 16, 16, mouseX, mouseY);
-//    }
-
-//    @Override
-    protected void extractSlot(GuiGraphicsExtractor graphics, Slot slot) {
-        if(isOutputSlot(slot)) {
-            graphics.pose().pushMatrix();
-
-            int x = menu instanceof GemPurifierMenu ? slot.x + 127 : slot.x + 135;
-            int y = menu instanceof GemPurifierMenu ? slot.y + 26 : slot.y + 27;
-
-            graphics.pose().translate(x, y);
-            graphics.pose().scale(1.5f, 1.5f);
-
-            if(!slot.getItem().isEmpty()) {
-                graphics.item(slot.getItem(), 0, 0);
-                int countX = menu instanceof GemPurifierMenu ? slot.x - 75 : slot.x - 64;
-                int countY = menu instanceof GemPurifierMenu ? slot.y - 61 : slot.y - 72;
-                graphics.itemCount(this.font, slot.getItem(), countX, countY, null);
+            if(output) {
+                widget.setSize(28, 28);
+                widget.setX(slot.x + this.leftPos - 4);
+                widget.setY(slot.y + this.topPos - 4);
             }
 
-            graphics.pose().popMatrix();
-//            return;
+            widgets.add(widget);
         }
-//        super.extractSlot(graphics, slot);
+
+        this.setSlotWidgets(widgets);
+    }
+
+    public boolean isHovering(Slot slot, double xm, double ym) {
+        if(slot instanceof OutputSlot) {
+            return this.isHovering(slot.x, slot.y, 24, 24, xm, ym);
+        }
+        return super.isHovering(slot.x, slot.y, 16, 16, xm, ym);
     }
 
     @Override
@@ -265,8 +241,6 @@ public abstract class AbstractGemMachineScreen<T extends AbstractGemMachineBlock
     public void extractContents(GuiGraphicsExtractor extractor) {
         extractBackground(extractor);
         super.extractContents(extractor);
-//        extractTooltip(extractor);
-        extractSlot(extractor, getOutputSlot());
     }
 
     public void setPreviewResultStack(ItemStack previewResultStack) {

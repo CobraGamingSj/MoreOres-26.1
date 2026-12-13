@@ -11,11 +11,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.CommonColors;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.ItemStack;
 import org.cobra.moreores.MoreOresModInitializer;
 import org.cobra.moreores.world.block.entity.gem.machine.GemCrystallizerBlockEntity;
-import org.joml.Matrix3x2fStack;
 
 import java.util.List;
 
@@ -146,24 +143,6 @@ public class GemCrystallizerScreen extends AbstractGemMachineScreen<GemCrystalli
         if(this.menu.getBlockEntity().ingredientStack().isEmpty() && this.menu.getBlockEntity().ingredientAfterStack().isEmpty()) {
             this.inputBeforeIngotSlotIcon.extractRenderState(this.menu, extractor, this.leftPos, this.topPos);
             this.inputAfterIngotSlotIcon.extractRenderState(this.menu, extractor, this.leftPos, this.topPos);
-        }
-        ItemStack resultStack = this.previewResultStack;
-        Slot outputSlot = this.menu.getSlot(2);
-
-        int x = this.leftPos + outputSlot.x;
-        int y = this.topPos + outputSlot.y;
-
-        if(outputSlot.getItem().isEmpty()) {
-            Matrix3x2fStack matrixStack = extractor.pose();
-            matrixStack.pushMatrix();
-            matrixStack.translate(x, y);
-            matrixStack.scale(1.5f, 1.5f);
-            extractor.fakeItem(resultStack, 0, 0);
-            matrixStack.popMatrix();
-
-            if (isHovering(outputSlot.x, outputSlot.y, 32, 32, extractor.mouseX(), extractor.mouseY())) {
-                extractor.setTooltipForNextFrame(this.font, Component.literal("Result: " + resultStack.getItemName().getString()), extractor.mouseX(), extractor.mouseY());
-            }
         }
     }
 

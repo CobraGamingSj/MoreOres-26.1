@@ -7,7 +7,7 @@
 		"leg": "moreores:block/gem_purifier/legs",
 		"tray": "moreores:block/gem_purifier/tray",
 		"output_tray": "moreores:block/output_tray/ot_tray",
-		"particle": "moreores:block/gem_purifier/gem_purifier_break"
+		"particle": "moreores:block/gem_purifier/body"
 	},
 	"elements": [
 		{

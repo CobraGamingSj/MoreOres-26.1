@@ -42,7 +42,7 @@ public class GemPurifierMenu extends AbstractGemMachineMenu<GemPurifierBlockEnti
                 return stack.is(ModItemTags.RAW_GEMSTONE) || stack.is(ModItemTags.RAW_GEMSTONE_BLOCKS);
             }
         }); // Input
-        this.addSlot(new OutputSlot(inventory, 1, 75, 61, Slot.Section.CONTAINER) {
+        this.addSlot(new OutputSlot(inventory, 1, 75, 61) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return stack.is(ModItemTags.GEMSTONE) || stack.is(ModItemTags.GEMSTONE_BLOCKS);

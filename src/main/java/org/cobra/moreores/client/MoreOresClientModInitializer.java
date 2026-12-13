@@ -25,7 +25,7 @@ public class MoreOresClientModInitializer implements ClientModInitializer {
     public void onInitializeClient() {
 
         ModS2CNetworkRegistries.registerClientS2C();
-//        NotificationClient.initialize();
+        NotificationClient.initialize();
 
         MenuScreens.register((WritableRegistry<MenuScreens.ScreenConstructor<?,?>>) BuiltInClientRegistries.MENU_SCREEN, ModMenuType.GEM_PURIFIER, GemPurifierScreen::new);
         MenuScreens.register((WritableRegistry<MenuScreens.ScreenConstructor<?,?>>) BuiltInClientRegistries.MENU_SCREEN, ModMenuType.GEM_CRYSTALLIZER, GemCrystallizerScreen::new);
