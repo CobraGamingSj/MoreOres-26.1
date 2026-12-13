@@ -166,24 +166,6 @@ public class GemCrystallizerScreen extends AbstractGemMachineScreen<GemCrystalli
             this.inputBeforeIngotSlotIcon.extractRenderState(this.menu, extractor, delta, this.leftPos, this.topPos);
             this.inputAfterIngotSlotIcon.extractRenderState(this.menu, extractor, delta, this.leftPos, this.topPos);
         }
-        ItemStack resultStack = this.previewResultStack;
-        Slot outputSlot = this.menu.getSlot(2);
-
-        int x = this.leftPos + outputSlot.x;
-        int y = this.topPos + outputSlot.y;
-
-        if(outputSlot.getItem().isEmpty()) {
-            Matrix3x2fStack matrixStack = extractor.pose();
-            matrixStack.pushMatrix();
-            matrixStack.translate(x, y);
-            matrixStack.scale(1.5f, 1.5f);
-            extractor.fakeItem(resultStack, 0, 0);
-            matrixStack.popMatrix();
-
-            if (isHovering(outputSlot, mouseX, mouseY)) {
-                extractor.setTooltipForNextFrame(this.font, Component.literal("Result: " + resultStack.getItemName().getString()), mouseX, mouseY);
-            }
-        }
     }
 
     @Override
