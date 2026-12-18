@@ -21,29 +21,29 @@ import org.cobra.moreores.world.item.ModItems;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-public class GemCrystallizerRecipeJsonBuilder {
+public class GemCrystallizerRecipeBuilder {
     private final Ingredient ingredientBefore;
     private final Ingredient ingredientAfter;
     private final ItemStackTemplate output;
     private final RecipeCategory category;
     private final Map<String, Criterion<?>> criterion = new LinkedHashMap<>();
 
-    public GemCrystallizerRecipeJsonBuilder(Ingredient ingredientBefore, Ingredient ingredientAfter, ItemStackTemplate output, RecipeCategory category) {
+    public GemCrystallizerRecipeBuilder(Ingredient ingredientBefore, Ingredient ingredientAfter, ItemStackTemplate output, RecipeCategory category) {
         this.ingredientBefore = ingredientBefore;
         this.ingredientAfter = ingredientAfter;
         this.output = output;
         this.category = category;
     }
 
-    public static GemCrystallizerRecipeJsonBuilder create(Ingredient ingredientBefore, ItemStackTemplate result, RecipeCategory category) {
-        return new GemCrystallizerRecipeJsonBuilder(ingredientBefore, Ingredient.of(ModItems.RADIANT), result, category);
+    public static GemCrystallizerRecipeBuilder create(Ingredient ingredientBefore, ItemStackTemplate result, RecipeCategory category) {
+        return new GemCrystallizerRecipeBuilder(ingredientBefore, Ingredient.of(ModItems.RADIANT), result, category);
     }
 
-    public static GemCrystallizerRecipeJsonBuilder createQuartsidian() {
-        return new GemCrystallizerRecipeJsonBuilder(Ingredient.of(Items.QUARTZ), Ingredient.of(Blocks.OBSIDIAN.asItem()), new ItemStackTemplate(Blocks.OBSIDIAN.asItem()), RecipeCategory.MISC);
+    public static GemCrystallizerRecipeBuilder createQuartsidian() {
+        return new GemCrystallizerRecipeBuilder(Ingredient.of(Items.QUARTZ), Ingredient.of(Blocks.OBSIDIAN.asItem()), new ItemStackTemplate(ModItems.QUARTSIDIAN), RecipeCategory.MISC);
     }
 
-    public GemCrystallizerRecipeJsonBuilder criterion(String name, Criterion<?> criterion) {
+    public GemCrystallizerRecipeBuilder criterion(String name, Criterion<?> criterion) {
         this.criterion.put(name, criterion);
         return this;
     }

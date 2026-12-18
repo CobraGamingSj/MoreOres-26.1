@@ -114,6 +114,9 @@ public class BiomeModifiers {
         BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(),
                 GenerationStep.Decoration.UNDERGROUND_ORES, ModOrePlacedFeatures.ORE_PYROPE_LARGE);
 
+        BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(),
+                GenerationStep.Decoration.UNDERGROUND_ORES, ModOrePlacedFeatures.ORE_ECLIPSE_GEM);
+
         MoreOresModInitializer.LOGGER.info("Setting Up world generation for Custom Ores for " + MoreOresModInitializer.MOD_ID + " mod.");
         System.out.println("------------------------------------------------------------------------------------------------------------------------");
     }

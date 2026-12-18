@@ -6,8 +6,8 @@ import net.minecraft.world.item.crafting.CookingBookCategory;
 import org.cobra.moreores.MoreOresModInitializer;
 import org.cobra.moreores.core.registry.ResourceHelper;
 import org.cobra.moreores.world.block.ModBlocks;
-import org.cobra.moreores.client.recipe.GemCrystallizerRecipeJsonBuilder;
-import org.cobra.moreores.client.recipe.GemPolishingRecipeJsonBuilder;
+import org.cobra.moreores.client.recipe.GemCrystallizerRecipeBuilder;
+import org.cobra.moreores.client.recipe.GemPurifyingRecipeBuilder;
 import org.cobra.moreores.world.item.ModItems;
 import org.cobra.moreores.world.item.equipment.trim.ModArmorTrimPatterns;
 import org.cobra.moreores.tags.ModItemTags;
@@ -210,8 +210,8 @@ public class AutomaticRecipeCreator extends FabricRecipeProvider {
                                         .save(output, ResourceHelper.recipeKey(getSimpleRecipeName(ModBlocks.ENERGY_BLOCK) + "_from_radiant"));
 
                                 shapeless(RecipeCategory.MISC, ModItems.ENERGY_INGOT, 9)
-                                        .unlockedBy(getHasName(ModBlocks.ENERGY_BLOCK), has(ModItems.ENERGY_INGOT))
-                                        .requires(ModItems.ENERGY_INGOT)
+                                        .unlockedBy(getHasName(ModBlocks.ENERGY_BLOCK), has(ModBlocks.ENERGY_BLOCK))
+                                        .requires(ModBlocks.ENERGY_BLOCK)
                                         .save(output, ResourceHelper.recipeKey(getSimpleRecipeName(ModItems.ENERGY_INGOT)));
                                 continue;
                             }
@@ -296,7 +296,7 @@ public class AutomaticRecipeCreator extends FabricRecipeProvider {
                 trimSmithing(ModItems.GUARDIAN_ARMOR_TRIM_SMITHING_TEMPLATE,
                         ModArmorTrimPatterns.GUARDIAN, ResourceKey.create(Registries.RECIPE, Identifier.withDefaultNamespace(getItemName(ModItems.GUARDIAN_ARMOR_TRIM_SMITHING_TEMPLATE) + "_smithing_trim")));
 
-                GemCrystallizerRecipeJsonBuilder.createQuartsidian()
+                GemCrystallizerRecipeBuilder.createQuartsidian()
                         .criterion(getHasName(Items.QUARTZ), has(Items.QUARTZ))
                         .criterion(getHasName(Blocks.OBSIDIAN), has(Blocks.OBSIDIAN))
                         .offerTo(output, getSimpleRecipeName(ModItems.QUARTSIDIAN));
@@ -402,12 +402,12 @@ public class AutomaticRecipeCreator extends FabricRecipeProvider {
         };
     }
 
-    public GemPolishingRecipeJsonBuilder createGemPurifying(Ingredient input, Item result) {
-        return GemPolishingRecipeJsonBuilder.create(input, new ItemStackTemplate(result), RecipeCategory.MISC);
+    public GemPurifyingRecipeBuilder createGemPurifying(Ingredient input, Item result) {
+        return GemPurifyingRecipeBuilder.create(input, new ItemStackTemplate(result), RecipeCategory.MISC);
     }
 
-    public GemCrystallizerRecipeJsonBuilder createGemInfusion(Ingredient inputBefore, Item result) {
-        return GemCrystallizerRecipeJsonBuilder.create(inputBefore, new ItemStackTemplate(result), RecipeCategory.MISC);
+    public GemCrystallizerRecipeBuilder createGemInfusion(Ingredient inputBefore, Item result) {
+        return GemCrystallizerRecipeBuilder.create(inputBefore, new ItemStackTemplate(result), RecipeCategory.MISC);
     }
 
     @Override
