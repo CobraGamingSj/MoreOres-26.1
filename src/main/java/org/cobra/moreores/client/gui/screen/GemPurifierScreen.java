@@ -21,7 +21,7 @@ import java.util.List;
 public class GemPurifierScreen extends AbstractGemMachineScreen<GemPurifierBlockEntity, GemPurifierMenu> {
     private static final int TEXTURE_WIDTH = 256;
     private static final int TEXTURE_HEIGHT = 256;
-    private static final Identifier TEXTURE = MoreOresModInitializer.id("textures/gui/container/gem_purifier/gem_purifier_gui_test.png");
+    private static final Identifier TEXTURE = MoreOresModInitializer.id("textures/gui/container/gem_purifier/gem_purifier_gui.png");
     private static final Identifier START_BUTTON = MoreOresModInitializer.id("textures/gui/container/button/start.png"),
         PAUSE_BUTTON = MoreOresModInitializer.id("textures/gui/container/button/pause.png"),
         RESUME_BUTTON = MoreOresModInitializer.id("textures/gui/container/button/resume.png"),
@@ -111,10 +111,6 @@ public class GemPurifierScreen extends AbstractGemMachineScreen<GemPurifierBlock
         super.containerTick();
         this.energyIngotSlotIcon.tick(getEnergyIngotSlotTexture());
         this.inputSlotIcon.tick(getInputSlotTexture());
-    }
-
-    private List<Identifier> getEnergyIngotSlotTexture() {
-        return List.of(MoreOresModInitializer.id("container/slot/empty_ingot"), MoreOresModInitializer.id("container/slot/energy_ingot_faded"));
     }
 
     private List<Identifier> getInputSlotTexture() {

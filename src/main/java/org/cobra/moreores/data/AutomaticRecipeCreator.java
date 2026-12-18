@@ -213,8 +213,8 @@ public class AutomaticRecipeCreator extends FabricRecipeProvider {
                                         .save(output, ResourceHelper.recipeKey(getSimpleRecipeName(ModBlocks.ENERGY_BLOCK) + "_from_radiant"));
 
                                 shapeless(RecipeCategory.MISC, ModItems.ENERGY_INGOT, 9)
-                                        .unlockedBy(getHasName(ModBlocks.ENERGY_BLOCK), has(ModItems.ENERGY_INGOT))
-                                        .requires(ModItems.ENERGY_INGOT)
+                                        .unlockedBy(getHasName(ModBlocks.ENERGY_BLOCK), has(ModBlocks.ENERGY_BLOCK))
+                                        .requires(ModBlocks.ENERGY_BLOCK)
                                         .save(output, ResourceHelper.recipeKey(getSimpleRecipeName(ModItems.ENERGY_INGOT)));
                                 continue;
                             }

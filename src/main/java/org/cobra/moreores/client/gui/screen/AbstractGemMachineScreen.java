@@ -30,6 +30,11 @@ public abstract class AbstractGemMachineScreen<T extends AbstractGemMachineBlock
 
     ItemStack previewResultStack = ItemStack.EMPTY;
 
+    private static final Identifier EMPTY_INGOT_TEXTURE = MoreOresModInitializer.id("container/slot/empty_ingot");
+    private static final Identifier EMPTY_BLOCK_TEXTURE = MoreOresModInitializer.id("container/slot/empty_block");
+    private static final Identifier ENERGY_INGOT_FADED_TEXTURE = MoreOresModInitializer.id("container/slot/energy_ingot_faded");
+    private static final Identifier ENERGY_BLOCK_FADED_TEXTURE = MoreOresModInitializer.id("container/slot/energy_block_faded");
+
     protected final Identifier SLOT_HIGHLIGHT_BACK_SPRITE_ = MoreOresModInitializer.id("container/slot_highlight_back");
     protected final Identifier SLOT_HIGHLIGHT_FRONT_SPRITE_ = MoreOresModInitializer.id("container/slot_highlight_front");
 
@@ -183,7 +188,7 @@ public abstract class AbstractGemMachineScreen<T extends AbstractGemMachineBlock
                         }
                         int seed = slot.x + slot.y * containerWidth;
                         graphics.pose().pushMatrix();
-                        graphics.pose().translate(itemX, itemY);
+                        graphics.pose().translate(itemX + 7, itemY + 7);
                         graphics.pose().scale(1.5f, 1.5f);
                         if (slot.isFake()) {
                             graphics.fakeItem(itemStackToRender, 0, 0, seed);
@@ -241,6 +246,10 @@ public abstract class AbstractGemMachineScreen<T extends AbstractGemMachineBlock
     public void extractContents(GuiGraphicsExtractor extractor) {
         extractBackground(extractor);
         super.extractContents(extractor);
+    }
+
+    protected List<Identifier> getEnergyIngotSlotTexture() {
+        return List.of(EMPTY_INGOT_TEXTURE, ENERGY_INGOT_FADED_TEXTURE, EMPTY_BLOCK_TEXTURE, ENERGY_BLOCK_FADED_TEXTURE);
     }
 
     public void setPreviewResultStack(ItemStack previewResultStack) {
