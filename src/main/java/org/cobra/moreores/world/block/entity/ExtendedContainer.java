@@ -24,7 +24,7 @@ import net.minecraft.world.level.storage.ValueOutput;
  * @author Juuz
  */
 @FunctionalInterface
-public interface ImplementedContainer extends WorldlyContainer {
+public interface ExtendedContainer extends WorldlyContainer {
     /**
      * Gets the item list of this inventory.
      * Must return the same instance every time it's called.
@@ -39,7 +39,7 @@ public interface ImplementedContainer extends WorldlyContainer {
      * @param items the item list
      * @return a new inventory
      */
-    static ImplementedContainer of(NonNullList<ItemStack> items) {
+    static ExtendedContainer of(NonNullList<ItemStack> items) {
         return () -> items;
     }
 
@@ -49,7 +49,7 @@ public interface ImplementedContainer extends WorldlyContainer {
      * @param size the inventory size
      * @return a new inventory
      */
-    static ImplementedContainer ofSize(int size) {
+    static ExtendedContainer ofSize(int size) {
         return of(NonNullList.withSize(size, ItemStack.EMPTY));
     }
 

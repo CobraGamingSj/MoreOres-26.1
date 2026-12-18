@@ -19,17 +19,17 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import org.cobra.moreores.networking.block.data.GemMachineEnergyDataPayload;
 import org.cobra.moreores.tags.ModItemTags;
-import org.cobra.moreores.world.block.entity.ImplementedContainer;
+import org.cobra.moreores.world.block.entity.ExtendedContainer;
 import org.cobra.moreores.world.block.entity.TickableBlockEntity;
 import org.cobra.moreores.world.item.ModItems;
 import org.cobra.moreores.world.item.util.impl.CrystallizationGemstones;
 import org.cobra.moreores.world.item.util.impl.IGemstone;
 import org.cobra.moreores.world.item.util.impl.PurificationGemstones;
-import org.cobra.moreores.networking.block.data.GemMachineEnergyDataPayload;
 import team.reborn.energy.api.base.SimpleEnergyStorage;
 
-public abstract class AbstractGemMachineBlockEntity<P extends CustomPacketPayload> extends BlockEntity implements ExtendedMenuProvider<P>, ImplementedContainer, TickableBlockEntity {
+public abstract class AbstractGemMachineBlockEntity<P extends CustomPacketPayload> extends BlockEntity implements ExtendedMenuProvider<P>, ExtendedContainer, TickableBlockEntity {
     protected final NonNullList<ItemStack> main;
     protected MachineStatus machineStatus = MachineStatus.IDLE;
     protected MachineStatus.EnergyState energyState = MachineStatus.EnergyState.IDLE;
@@ -40,20 +40,20 @@ public abstract class AbstractGemMachineBlockEntity<P extends CustomPacketPayloa
     protected ItemStack lastPreviewResult = ItemStack.EMPTY;
 
     long energyExtracted = 0;
-    
+
     protected int redstone = 0;
     protected int maxRedstone = 10000;
     protected int redstoneTick;
 
     protected long previousRemovedEnergyMilestone = 0;
     protected long previousRemovedRedstoneMilestone = 0;
-    
+
     public AbstractGemMachineBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
         this.main = NonNullList.withSize(mainStackSize(), ItemStack.EMPTY);
     }
 
-    private final SimpleEnergyStorage energyStorage = new SimpleEnergyStorage(getEnergyCapacity(), getMaxEnergyInsert(), getMaxEnergyExtract()) {
+    private final SimpleEnergyStorage energyStorage = new SimpleEnergyStorage(10_000_000, 192000, 640000) {
         @Override
         public void onFinalCommit() {
             super.onFinalCommit();
@@ -67,9 +67,6 @@ public abstract class AbstractGemMachineBlockEntity<P extends CustomPacketPayloa
     };
 
     public abstract int mainStackSize();
-    public abstract long getEnergyCapacity();
-    public abstract long getMaxEnergyInsert();
-    public abstract long getMaxEnergyExtract();
 
     @Override
     public void saveAdditional(ValueOutput view) {
@@ -110,7 +107,7 @@ public abstract class AbstractGemMachineBlockEntity<P extends CustomPacketPayloa
     public long energyAmount() {
         return this.energyStorage.amount;
     }
-    
+
     public IGemstone identify(ItemStack stack) {
         Item item = stack.getItem();
         for (PurificationGemstones gems : PurificationGemstones.values()) {
@@ -145,9 +142,9 @@ public abstract class AbstractGemMachineBlockEntity<P extends CustomPacketPayloa
     public SimpleEnergyStorage energyStorage() {
         return this.energyStorage;
     }
-    
+
     public void setEnergyAmount(long energy) {
-        this.energyStorage.amount = Math.min(energy, getEnergyCapacity());
+        this.energyStorage.amount = Math.min(energy, energyStorage().capacity);
     }
 
     protected boolean hasEnergySource() {
@@ -156,7 +153,7 @@ public abstract class AbstractGemMachineBlockEntity<P extends CustomPacketPayloa
 
     protected void continueTicks() {
         if(this.level.hasNeighborSignal(this.worldPosition) || redstone > 0) {
-            initialProgress += 3;
+            initialProgress += 5;
         } else {
             initialProgress++;
         }
@@ -166,7 +163,7 @@ public abstract class AbstractGemMachineBlockEntity<P extends CustomPacketPayloa
         if(energyAmount() > 10000000) {
             energyStorage.amount = 10000000;
         }
-        
+
         long energy = this.energyAmount();
 
         long [] milestones = {1000000, 2000000, 3000000, 4000000, 5000000, 6000000, 7000000, 8000000, 9000000, 10000000};
@@ -179,12 +176,14 @@ public abstract class AbstractGemMachineBlockEntity<P extends CustomPacketPayloa
             }
         }
     }
-    
+
     protected void validateRedstoneAmount(int slot) {
         if(redstone > 10000) {
             redstone = 10000;
+        } else if(redstone < 0) {
+            redstone = 0;
         }
-        
+
         int amount = redstone;
 
         int [] milestones = {1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000};
@@ -201,20 +200,20 @@ public abstract class AbstractGemMachineBlockEntity<P extends CustomPacketPayloa
     public void setRedstoneAmount(int newRedstoneAmount) {
         this.redstone = newRedstoneAmount;
     }
-    
+
     protected boolean hasRequiredEnergyAmount() {
-        return this.energyStorage.amount >= 13;
+        return this.energyAmount() >= 128;
     }
 
     protected void addEnergy() {
-        if(!hasEnergySource() || energyStorage.amount >= 1_000_000) {
+        if(!hasEnergySource() || energyAmount() >= 10_000_000) {
             energyState = MachineStatus.EnergyState.IDLE;
             return;
         }
-        long amount = energyStack().is(ModItems.ENERGY_INGOT) ? 102 : 154;
-        if(level.hasNeighborSignal(worldPosition)) amount *= (int) 2.5;
+        long amount = energyStack().is(ModItems.ENERGY_INGOT) ? 1024 : 1536;
+        if(level.hasNeighborSignal(worldPosition)) amount *= 5;
         try(Transaction transaction = Transaction.openOuter()) {
-            long inserted = energyStorage.insert(amount, transaction);
+            long inserted = energyStorage().insert(amount, transaction);
             transaction.commit();
             if(inserted > 0) energyState = MachineStatus.EnergyState.INSERTING;
             else energyState = MachineStatus.EnergyState.IDLE;
@@ -222,10 +221,10 @@ public abstract class AbstractGemMachineBlockEntity<P extends CustomPacketPayloa
     }
 
     protected void consumeEnergy() {
-        long amount = level.hasNeighborSignal(worldPosition) ? 64 : 13;
+        long amount = level.hasNeighborSignal(worldPosition) ? 640 : 128;
         try(Transaction transaction = Transaction.openOuter()) {
-            long extracted = energyStorage.extract(amount, transaction);
-            energyExtracted +=  extracted;
+            long extracted = energyStorage().extract(amount, transaction);
+            energyExtracted += extracted;
             transaction.commit();
         }
         energyState = MachineStatus.EnergyState.EXTRACTING;
@@ -271,45 +270,45 @@ public abstract class AbstractGemMachineBlockEntity<P extends CustomPacketPayloa
         IDLE("idle"),
         RUNNING("running"),
         PAUSED("paused");
-    
+
         private final String name;
-    
+
         MachineStatus(String name) {
             this.name = name;
         }
-    
+
         public static final Codec<MachineStatus> CODEC = StringRepresentable.fromEnum(MachineStatus::values);
-    
+
         public boolean isIdle() {
             return this == IDLE;
         }
-    
+
         public boolean isRunning() {
             return this == RUNNING;
         }
-    
+
         public boolean isPaused() {
             return this == PAUSED;
         }
-    
+
         @Override
         public String getSerializedName() {
             return this.name;
         }
-    
+
         public enum EnergyState implements StringRepresentable {
             IDLE("idle"),
             INSERTING("inserting"),
             EXTRACTING("extracting");
-        
+
             private final String name;
-        
+
             EnergyState(String name) {
                 this.name = name;
             }
-        
+
             public static final Codec<EnergyState> CODEC = StringRepresentable.fromEnum(EnergyState::values);
-        
+
             @Override
             public String getSerializedName() {
                 return this.name;

@@ -15,8 +15,8 @@ import org.cobra.moreores.world.item.ModItems;
 
 public class VanillaLootModifiers {
     private static final ResourceKey<LootTable> JUNGLE_PYRAMID_KEY = ResourceKey.create(Registries.LOOT_TABLE, Identifier.withDefaultNamespace("chests/jungle_temple"));
-    private static final ResourceKey<LootTable> ABANDONED_MINESHAFT_KEY = ResourceKey.create(Registries.LOOT_TABLE, Identifier.withDefaultNamespace("chests/jungle_temple"));
-    private static final ResourceKey<LootTable> PLAINS_VILLAGE_TOOLSMITH_KEY = ResourceKey.create(Registries.LOOT_TABLE, Identifier.withDefaultNamespace("chests/abandoned_mineshaft"));
+    private static final ResourceKey<LootTable> ABANDONED_MINESHAFT_KEY = ResourceKey.create(Registries.LOOT_TABLE, Identifier.withDefaultNamespace("chests/abandoned_mineshaft"));
+    private static final ResourceKey<LootTable> PLAINS_VILLAGE_TOOLSMITH_KEY = ResourceKey.create(Registries.LOOT_TABLE, Identifier.withDefaultNamespace("chests/village/village_toolsmith"));
     private static final ResourceKey<LootTable> ELDER_GUARDIAN_KEY = ResourceKey.create(Registries.LOOT_TABLE, Identifier.withDefaultNamespace("entities/elder_guardian"));
 
     public static void modifyVanillaLoot() {
@@ -87,7 +87,7 @@ public class VanillaLootModifiers {
                 tableBuilder.withPool(poolBuilder4);
                 tableBuilder.withPool(poolBuilder5);
                 tableBuilder.withPool(poolBuilder6);
-        }
+            }
         });
 
         MoreOresModInitializer.LOGGER.info("Modifying VanillaLootTables for " + MoreOresModInitializer.MOD_ID + " mod.");

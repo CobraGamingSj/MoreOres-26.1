@@ -2,27 +2,7 @@ package org.cobra.moreores.world.block.entity.gem.machine;
 
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.world.item.Items;
-import org.cobra.moreores.networking.block.data.ScreenGhostRenderingS2CPacket;
-import org.cobra.moreores.recipe.ModRecipeType;
-import org.cobra.moreores.world.block.GemCrystallizerBlock;
-import org.cobra.moreores.world.block.ModBlocks;
-import org.cobra.moreores.world.item.util.impl.CrystallizationGemstones;
-import org.cobra.moreores.world.item.util.impl.IGemstone;
-import org.cobra.moreores.networking.block.data.GemCrystallizerDataSynchronizer;
-import org.cobra.moreores.world.block.entity.ModBlockEntityTypes;
-import org.cobra.moreores.client.gui.screen.GemCrystallizerMenu;
-import org.cobra.moreores.world.item.ModItems;
-import org.cobra.moreores.recipe.GemCrystallizerRecipe;
-import org.cobra.moreores.recipe.input.GemCrystallizationRecipeInput;
-import org.cobra.moreores.tags.ModItemTags;
-import org.jetbrains.annotations.Nullable;
-
-import java.util.Optional;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.core.NonNullList;
+import net.minecraft.core.*;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
@@ -36,6 +16,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.Level;
@@ -43,6 +24,22 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import org.cobra.moreores.client.gui.screen.GemCrystallizerMenu;
+import org.cobra.moreores.networking.block.data.GemCrystallizerDataSynchronizer;
+import org.cobra.moreores.networking.block.data.ScreenGhostRenderingS2CPacket;
+import org.cobra.moreores.recipe.GemCrystallizerRecipe;
+import org.cobra.moreores.recipe.ModRecipeType;
+import org.cobra.moreores.recipe.input.GemCrystallizationRecipeInput;
+import org.cobra.moreores.tags.ModItemTags;
+import org.cobra.moreores.world.block.GemCrystallizerBlock;
+import org.cobra.moreores.world.block.ModBlocks;
+import org.cobra.moreores.world.block.entity.ModBlockEntityTypes;
+import org.cobra.moreores.world.item.ModItems;
+import org.cobra.moreores.world.item.util.impl.CrystallizationGemstones;
+import org.cobra.moreores.world.item.util.impl.IGemstone;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.Optional;
 
 public class GemCrystallizerBlockEntity extends AbstractGemMachineBlockEntity<GemCrystallizerDataSynchronizer> {
 
@@ -139,21 +136,6 @@ public class GemCrystallizerBlockEntity extends AbstractGemMachineBlockEntity<Ge
     }
 
     @Override
-    public long getEnergyCapacity() {
-        return 1000000;
-    }
-
-    @Override
-    public long getMaxEnergyInsert() {
-        return 19200;
-    }
-
-    @Override
-    public long getMaxEnergyExtract() {
-        return 64000;
-    }
-
-    @Override
     public Component getDisplayName() {
         return ModBlocks.GEM_CRYSTALLIZER_BLOCK.getName();
     }
@@ -216,7 +198,7 @@ public class GemCrystallizerBlockEntity extends AbstractGemMachineBlockEntity<Ge
             case RESULT_SLOT->
                     stack.is(ModItemTags.GEMSTONE);
             case RADIANT_DUST_SLOT ->
-                stack.is(ModItems.RADIANT_DUST);
+                    stack.is(ModItems.RADIANT_DUST);
             default -> false;
         };
     }
@@ -298,7 +280,7 @@ public class GemCrystallizerBlockEntity extends AbstractGemMachineBlockEntity<Ge
             addEnergy();
             setChanged(level, blockPos, state);
         } else {
-            if((energyAmount() < 1_000_000 && hasEnergySource())) {
+            if((energyAmount() < 10_000_000 && hasEnergySource())) {
                 energyState = MachineStatus.EnergyState.INSERTING;
                 addEnergy();
                 setChanged(level, blockPos, state);
@@ -323,25 +305,6 @@ public class GemCrystallizerBlockEntity extends AbstractGemMachineBlockEntity<Ge
         return CrystallizationGemstones.NONE;
     }
 
-    @Override
-    protected void validateEnergyAmount(int energySlot) {
-        if(energyAmount() > 1000000) {
-            energyStorage().amount = 1000000;
-        }
-            
-        long energy = this.energyAmount();
-
-        long [] milestones = {100000, 200000, 300000, 400000, 500000, 600000, 700000, 800000, 900000, 1000000};
-
-        for(long milestone : milestones) {
-            if(energy >= milestone && previousRemovedEnergyMilestone < milestone) {
-                this.removeItem(energySlot, 1);
-                previousRemovedEnergyMilestone = milestone;
-                break;
-            }
-        }
-    }
-
     private void changeState() {
         BlockState state = getBlockState();
 
@@ -352,12 +315,12 @@ public class GemCrystallizerBlockEntity extends AbstractGemMachineBlockEntity<Ge
             level.setBlock(worldPosition, state, Block.UPDATE_ALL);
         }
     }
-    
+
     private void checkForEnoughRadiantDustAndConsumeSingle() {
         if(dustParticleCount > 10000) {
             dustParticleCount = 10000;
         }
-        
+
         long energy = dustParticleCount;
 
         long [] milestones = {2000, 4000, 6000, 8000, 10000};

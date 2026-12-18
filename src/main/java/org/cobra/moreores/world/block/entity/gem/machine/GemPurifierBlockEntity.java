@@ -1,32 +1,13 @@
 package org.cobra.moreores.world.block.entity.gem.machine;
 
 import com.mojang.serialization.Codec;
-import net.minecraft.util.StringRepresentable;
-import org.cobra.moreores.networking.block.data.ScreenGhostRenderingS2CPacket;
-import org.cobra.moreores.recipe.ModRecipeType;
-import org.cobra.moreores.world.block.GemPurifierBlock;
-import org.cobra.moreores.world.block.ModBlocks;
-import org.cobra.moreores.world.item.util.impl.IGemstone;
-import org.cobra.moreores.world.item.util.impl.PurificationGemstones;
-import org.cobra.moreores.networking.block.data.GemPurifierFluidDataPayload;
-import org.cobra.moreores.networking.block.data.GemPurifierDataSynchronizer;
-import org.cobra.moreores.world.block.entity.ModBlockEntityTypes;
-import org.cobra.moreores.world.item.ModItems;
-import org.cobra.moreores.recipe.GemPurifierRecipe;
-import org.cobra.moreores.recipe.input.GemPurifyingRecipeInput;
-import org.cobra.moreores.tags.ModItemTags;
-import org.cobra.moreores.client.gui.screen.GemPurifierMenu;
-import org.cobra.moreores.util.FluidStack;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.base.SingleVariantStorage;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.core.NonNullList;
+import net.minecraft.core.*;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
@@ -34,6 +15,7 @@ import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -49,6 +31,21 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import org.cobra.moreores.client.gui.screen.GemPurifierMenu;
+import org.cobra.moreores.networking.block.data.GemPurifierDataSynchronizer;
+import org.cobra.moreores.networking.block.data.GemPurifierFluidDataPayload;
+import org.cobra.moreores.networking.block.data.ScreenGhostRenderingS2CPacket;
+import org.cobra.moreores.recipe.GemPurifierRecipe;
+import org.cobra.moreores.recipe.ModRecipeType;
+import org.cobra.moreores.recipe.input.GemPurifyingRecipeInput;
+import org.cobra.moreores.tags.ModItemTags;
+import org.cobra.moreores.util.FluidStack;
+import org.cobra.moreores.world.block.GemPurifierBlock;
+import org.cobra.moreores.world.block.ModBlocks;
+import org.cobra.moreores.world.block.entity.ModBlockEntityTypes;
+import org.cobra.moreores.world.item.ModItems;
+import org.cobra.moreores.world.item.util.impl.IGemstone;
+import org.cobra.moreores.world.item.util.impl.PurificationGemstones;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
@@ -121,12 +118,12 @@ public class GemPurifierBlockEntity extends AbstractGemMachineBlockEntity<GemPur
     public ItemStack redstoneStack() {
         return getItem(REDSTONE_SLOT);
     }
-    
+
     public void setFluid(FluidVariant variant, long waterLevel) {
         this.fluidStorage.variant = variant;
         this.fluidStorage.amount = waterLevel;
     }
-    
+
     public long waterAmount() {
         return this.fluidStorage.amount;
     }
@@ -145,21 +142,6 @@ public class GemPurifierBlockEntity extends AbstractGemMachineBlockEntity<GemPur
     @Override
     public int mainStackSize() {
         return 17;
-    }
-
-    @Override
-    public long getEnergyCapacity() {
-        return 10000000;
-    }
-
-    @Override
-    public long getMaxEnergyInsert() {
-        return 192000;
-    }
-
-    @Override
-    public long getMaxEnergyExtract() {
-        return 640000;
     }
 
     @Override
@@ -258,7 +240,7 @@ public class GemPurifierBlockEntity extends AbstractGemMachineBlockEntity<GemPur
         syncPreviewResult();
 
         redstoneTick++;
-        
+
         IGemstone newGem = gemstone();
 
         if (newGem != this.gemstone) {
@@ -272,7 +254,7 @@ public class GemPurifierBlockEntity extends AbstractGemMachineBlockEntity<GemPur
             redstone += 10;
             setChanged(level, blockPos, state);
         }
-        
+
         changeState();
         if(machineStatus == MachineStatus.RUNNING) {
             energyState = MachineStatus.EnergyState.EXTRACTING;
@@ -361,7 +343,7 @@ public class GemPurifierBlockEntity extends AbstractGemMachineBlockEntity<GemPur
         if(fluidStorage.amount > 810000) {
             fluidStorage.amount = 810000;
         }
-        
+
         long water = this.fluidStorage.amount;
 
         long [] milestones = {81000, 162000, 243000, 324000, 405000, 486000, 567000, 648000, 729000, 810000};
@@ -374,11 +356,6 @@ public class GemPurifierBlockEntity extends AbstractGemMachineBlockEntity<GemPur
                 break;
             }
         }
-    }
-
-    @Override
-    protected boolean hasRequiredEnergyAmount() {
-        return this.energyAmount() >= 128;
     }
 
     private boolean hasEnoughWater() {
@@ -415,15 +392,6 @@ public class GemPurifierBlockEntity extends AbstractGemMachineBlockEntity<GemPur
     }
 
     @Override
-    public void continueTicks() {
-        if(this.level.hasNeighborSignal(this.worldPosition) || redstone > 0) {
-            setInitialProgress(getInitialProgress() + 5);
-        } else {
-            setInitialProgress(getInitialProgress() + 1);
-        }
-    }
-
-    @Override
     protected boolean checkRecipe() {
         Optional<RecipeHolder<GemPurifierRecipe>> recipe = currentRecipe();
 
@@ -455,46 +423,19 @@ public class GemPurifierBlockEntity extends AbstractGemMachineBlockEntity<GemPur
         return this.resultStack().isEmpty() || this.resultStack().getCount() < this.resultStack().getMaxStackSize();
     }
 
-    @Override
-    protected void addEnergy() {
-        if(!hasEnergySource() || energyAmount() >= 10_000_000) {
-            energyState = MachineStatus.EnergyState.IDLE;
-            return;
-        }
-        long amount = energyStack().is(ModItems.ENERGY_INGOT) ? 1024 : 1536;
-        if(level.hasNeighborSignal(worldPosition)) amount *= 5;
-        try(Transaction transaction = Transaction.openOuter()) {
-            long inserted = energyStorage().insert(amount, transaction);
-            transaction.commit();
-            if(inserted > 0) energyState = MachineStatus.EnergyState.INSERTING;
-            else energyState = MachineStatus.EnergyState.IDLE;
-        }
-    }
-
-    @Override
-    protected void consumeEnergy() {
-        long amount = level.hasNeighborSignal(worldPosition) ? 640 : 128;
-        try(Transaction transaction = Transaction.openOuter()) {
-            long extracted = energyStorage().extract(amount, transaction);
-            energyExtracted += extracted;
-            transaction.commit();
-        }
-        energyState = MachineStatus.EnergyState.EXTRACTING;
-    }
-
     public enum FluidState implements StringRepresentable {
         IDLE("idle"),
         FILLING("filling"),
         DRINKING("emptying");
-    
+
         private final String name;
-    
+
         FluidState(String name) {
             this.name = name;
         }
-    
+
         public static final Codec<FluidState> CODEC = StringRepresentable.fromEnum(FluidState::values);
-    
+
         @Override
         public String getSerializedName() {
             return this.name;
