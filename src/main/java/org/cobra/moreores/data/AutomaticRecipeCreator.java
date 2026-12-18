@@ -6,7 +6,7 @@ import net.minecraft.world.item.crafting.CookingBookCategory;
 import org.cobra.moreores.MoreOresModInitializer;
 import org.cobra.moreores.world.block.ModBlocks;
 import org.cobra.moreores.client.recipe.GemCrystallizerRecipeBuilder;
-import org.cobra.moreores.client.recipe.GemPolishingRecipeBuilder;
+import org.cobra.moreores.client.recipe.GemPurifyingRecipeBuilder;
 import org.cobra.moreores.world.item.ModItems;
 import org.cobra.moreores.world.item.equipment.trim.ModArmorTrimPatterns;
 import org.cobra.moreores.tags.ModItemTags;
@@ -209,8 +209,8 @@ public class AutomaticRecipeCreator extends FabricRecipeProvider {
                                         .save(output, MoreOresModInitializer.recipeKey(getSimpleRecipeName(ModBlocks.ENERGY_BLOCK) + "_from_radiant"));
 
                                 shapeless(RecipeCategory.MISC, ModItems.ENERGY_INGOT, 9)
-                                        .unlockedBy(getHasName(ModBlocks.ENERGY_BLOCK), has(ModItems.ENERGY_INGOT))
-                                        .requires(ModItems.ENERGY_INGOT)
+                                        .unlockedBy(getHasName(ModBlocks.ENERGY_BLOCK), has(ModBlocks.ENERGY_BLOCK))
+                                        .requires(ModBlocks.ENERGY_BLOCK)
                                         .save(output, MoreOresModInitializer.recipeKey(getSimpleRecipeName(ModItems.ENERGY_INGOT)));
                                 continue;
                             }
@@ -401,8 +401,8 @@ public class AutomaticRecipeCreator extends FabricRecipeProvider {
         };
     }
 
-    public GemPolishingRecipeBuilder createGemPurifying(Ingredient input, Item result) {
-        return GemPolishingRecipeBuilder.create(input, new ItemStackTemplate(result), RecipeCategory.MISC);
+    public GemPurifyingRecipeBuilder createGemPurifying(Ingredient input, Item result) {
+        return GemPurifyingRecipeBuilder.create(input, new ItemStackTemplate(result), RecipeCategory.MISC);
     }
 
     public GemCrystallizerRecipeBuilder createGemInfusion(Ingredient inputBefore, Item result) {

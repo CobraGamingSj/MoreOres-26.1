@@ -85,8 +85,6 @@ public class GemPurifierBlockEntity extends AbstractGemMachineBlockEntity<GemPur
 
     private long previousRemovedFluidMilestone = 0;
 
-    private ItemStack lastPreviewResult = ItemStack.EMPTY;
-
     protected final ContainerData containerData;
     private int maxProgressTick = 384;
     private final RecipeManager.CachedCheck<GemPurifyingRecipeInput, GemPurifierRecipe> matchGetter = RecipeManager.createCheck(ModRecipeType.GEM_PURIFIER);
@@ -147,21 +145,6 @@ public class GemPurifierBlockEntity extends AbstractGemMachineBlockEntity<GemPur
     @Override
     public int mainStackSize() {
         return 17;
-    }
-
-    @Override
-    public long getEnergyCapacity() {
-        return 10000000;
-    }
-
-    @Override
-    public long getMaxEnergyInsert() {
-        return 192000;
-    }
-
-    @Override
-    public long getMaxEnergyExtract() {
-        return 640000;
     }
 
     @Override
@@ -244,7 +227,7 @@ public class GemPurifierBlockEntity extends AbstractGemMachineBlockEntity<GemPur
     }
 
     @Override
-    public NonNullList<ItemStack> getItems() {
+    public NonNullList<ItemStack> items() {
         return main;
     }
 
@@ -252,7 +235,7 @@ public class GemPurifierBlockEntity extends AbstractGemMachineBlockEntity<GemPur
     // Tick Method
     // Logic per tick
     @Override
-    public void tick(Level level, BlockPos pos, BlockState state) {
+    public void tick(Level level, BlockPos blockPos, BlockState state) {
         if (level.isClientSide()) {
             return;
         }
@@ -266,13 +249,13 @@ public class GemPurifierBlockEntity extends AbstractGemMachineBlockEntity<GemPur
         if (newGem != this.gemstone) {
             setGemstone(newGem);
 
-            level.sendBlockUpdated(pos, getBlockState(), getBlockState(), 3);
+            level.sendBlockUpdated(blockPos, getBlockState(), getBlockState(), 3);
         }
 
         ItemStack stack = redstoneStack();
-        if((stack.is(Items.REDSTONE) || level.hasNeighborSignal(pos)) && redstone <= maxRedstone) {
+        if((stack.is(Items.REDSTONE) || level.hasNeighborSignal(blockPos)) && redstone <= maxRedstone) {
             redstone += 10;
-            setChanged(level, pos, state);
+            setChanged(level, blockPos, state);
         }
 
         changeState();
@@ -280,7 +263,7 @@ public class GemPurifierBlockEntity extends AbstractGemMachineBlockEntity<GemPur
             energyState = MachineStatus.EnergyState.EXTRACTING;
             if (isResultSlotEmptyOrReceivable() && checkRecipe() && hasRequiredEnergyAmount() && hasEnoughWater()) {
                 this.continueTicks();
-                if((!level.hasNeighborSignal(pos) || redstone > 0) && redstoneTick >= 20) {
+                if((!level.hasNeighborSignal(blockPos) || redstone > 0) && redstoneTick >= 20) {
                     redstone--;
                     redstoneTick = 0;
                 }
@@ -290,11 +273,11 @@ public class GemPurifierBlockEntity extends AbstractGemMachineBlockEntity<GemPur
                     this.getPurifiedGemstone();
                     this.clearProgress();
                 }
-                setChanged(level, pos, state);
+                setChanged(level, blockPos, state);
             } else {
                 this.clearProgress();
                 this.machineStatus = MachineStatus.IDLE;
-                setChanged(level, pos, state);
+                setChanged(level, blockPos, state);
             }
         } else if (machineStatus.isPaused()) {
             energyState = MachineStatus.EnergyState.INSERTING;
@@ -316,7 +299,7 @@ public class GemPurifierBlockEntity extends AbstractGemMachineBlockEntity<GemPur
         validateEnergyAmount(ENERGY_SOURCE_SLOT);
         validateFluidAmount();
         validateRedstoneAmount(REDSTONE_SLOT);
-        setChanged(level, pos, state);
+        setChanged(level, blockPos, state);
     }
 
     @Override
@@ -330,7 +313,7 @@ public class GemPurifierBlockEntity extends AbstractGemMachineBlockEntity<GemPur
 
     private void changeState() {
         BlockState state = getBlockState();
-        state = state.setValue(GemPurifierBlock.IS_POLISHING, gemstone());
+        state = state.setValue(GemPurifierBlock.IS_PURIFYING, gemstone());
         if(state != getBlockState()) {
             level.setBlock(worldPosition, state, Block.UPDATE_ALL);
         }
@@ -378,11 +361,6 @@ public class GemPurifierBlockEntity extends AbstractGemMachineBlockEntity<GemPur
         }
     }
 
-    @Override
-    protected boolean hasRequiredEnergyAmount() {
-        return this.energyAmount() >= 128;
-    }
-
     private boolean hasEnoughWater() {
         return this.fluidStorage.amount >= 1215;
     }
@@ -395,7 +373,6 @@ public class GemPurifierBlockEntity extends AbstractGemMachineBlockEntity<GemPur
         this.setItem(RESULT_SLOT, new ItemStack(recipe.value().getResult().getItem(),
                 this.resultStack().getCount() + recipe.value().getResult().getCount()));
     }
-
     private boolean hasPurificationEnded() {
         return getInitialProgress() >= maxProgressTick;
     }
@@ -414,15 +391,6 @@ public class GemPurifierBlockEntity extends AbstractGemMachineBlockEntity<GemPur
         }
         for (ServerPlayer player : PlayerLookup.tracking(serverLevel, worldPosition)) {
             ServerPlayNetworking.send(player, new ScreenGhostRenderingS2CPacket(result));
-        }
-    }
-
-    @Override
-    public void continueTicks() {
-        if(this.level.hasNeighborSignal(this.worldPosition) || redstone > 0) {
-            setInitialProgress(getInitialProgress() + 5);
-        } else {
-            setInitialProgress(getInitialProgress() + 1);
         }
     }
 
@@ -456,33 +424,6 @@ public class GemPurifierBlockEntity extends AbstractGemMachineBlockEntity<GemPur
 
     private boolean isResultSlotEmptyOrReceivable() {
         return this.resultStack().isEmpty() || this.resultStack().getCount() < this.resultStack().getMaxStackSize();
-    }
-
-    @Override
-    protected void addEnergy() {
-        if(!hasEnergySource() || energyAmount() >= 10_000_000) {
-            energyState = MachineStatus.EnergyState.IDLE;
-            return;
-        }
-        long amount = energyStack().is(ModItems.ENERGY_INGOT) ? 1024 : 1536;
-        if(level.hasNeighborSignal(worldPosition)) amount *= 5;
-        try(Transaction transaction = Transaction.openOuter()) {
-            long inserted = energyStorage().insert(amount, transaction);
-            transaction.commit();
-            if(inserted > 0) energyState = MachineStatus.EnergyState.INSERTING;
-            else energyState = MachineStatus.EnergyState.IDLE;
-        }
-    }
-
-    @Override
-    protected void consumeEnergy() {
-        long amount = level.hasNeighborSignal(worldPosition) ? 640 : 128;
-        try(Transaction transaction = Transaction.openOuter()) {
-            long extracted = energyStorage().extract(amount, transaction);
-            energyExtracted += extracted;
-            transaction.commit();
-        }
-        energyState = MachineStatus.EnergyState.EXTRACTING;
     }
 
     public enum FluidState implements StringRepresentable {

@@ -139,21 +139,6 @@ public class GemCrystallizerBlockEntity extends AbstractGemMachineBlockEntity<Ge
     }
 
     @Override
-    public long getEnergyCapacity() {
-        return 1000000;
-    }
-
-    @Override
-    public long getMaxEnergyInsert() {
-        return 19200;
-    }
-
-    @Override
-    public long getMaxEnergyExtract() {
-        return 64000;
-    }
-
-    @Override
     public Component getDisplayName() {
         return ModBlocks.GEM_CRYSTALLIZER_BLOCK.getName();
     }
@@ -201,7 +186,6 @@ public class GemCrystallizerBlockEntity extends AbstractGemMachineBlockEntity<Ge
         return false;
     }
 
-
     @Override
     public GemCrystallizerDataSynchronizer getScreenOpeningData(ServerPlayer serverPlayerEntity) {
         return new GemCrystallizerDataSynchronizer(this.energyAmount(), this.getRedstone(), this.dustParticleCount, this.worldPosition);
@@ -228,7 +212,7 @@ public class GemCrystallizerBlockEntity extends AbstractGemMachineBlockEntity<Ge
     }
 
     @Override
-    public NonNullList<ItemStack> getItems() {
+    public NonNullList<ItemStack> items() {
         return main;
     }
 
@@ -236,7 +220,7 @@ public class GemCrystallizerBlockEntity extends AbstractGemMachineBlockEntity<Ge
     // Tick Method
     // Logic per tick
     @Override
-    public void tick(Level level, BlockPos pos, BlockState state) {
+    public void tick(Level level, BlockPos blockPos, BlockState state) {
         if (level.isClientSide()) {
             return;
         }
@@ -251,28 +235,28 @@ public class GemCrystallizerBlockEntity extends AbstractGemMachineBlockEntity<Ge
         if (newGem != this.gemstone) {
             setGemstone(newGem);
 
-            level.sendBlockUpdated(pos, getBlockState(), getBlockState(), Block.UPDATE_ALL);
-            setChanged(level, pos, state);
+            level.sendBlockUpdated(blockPos, getBlockState(), getBlockState(), Block.UPDATE_ALL);
+            setChanged(level, blockPos, state);
         }
 
         ItemStack stack = radiantDustStack();
         if(stack.is(ModItems.RADIANT_DUST) && dustParticleCount <= maxDust) {
             dustParticleCount += 2000;
-            setChanged(level, pos, state);
+            setChanged(level, blockPos, state);
         }
         ItemStack stack1 = redstoneStack();
-        if((stack1.is(Items.REDSTONE) || level.hasNeighborSignal(pos)) && redstone <= maxRedstone) {
+        if((stack1.is(Items.REDSTONE) || level.hasNeighborSignal(blockPos)) && redstone <= maxRedstone) {
             redstone += 10;
-            setChanged(level, pos, state);
+            setChanged(level, blockPos, state);
         }
 
         changeState();
         if(machineStatus == MachineStatus.RUNNING) {
             energyState = MachineStatus.EnergyState.EXTRACTING;
-            setChanged(level, pos, state);
+            setChanged(level, blockPos, state);
             if (isResultSlotEmptyOrReceivable() && checkRecipe() && hasRequiredEnergyAmount() && dustParticleCount >= 15) {
                 this.continueTicks();
-                if((!level.hasNeighborSignal(pos) || redstone > 0) && redstoneTick >= 20) {
+                if((!level.hasNeighborSignal(blockPos) || redstone > 0) && redstoneTick >= 20) {
                     redstone--;
                     redstoneTick = 0;
                 }
@@ -280,39 +264,39 @@ public class GemCrystallizerBlockEntity extends AbstractGemMachineBlockEntity<Ge
                 if(dustParticleCount > 0 && dustTick >= 20) {
                     dustParticleCount--;
                     dustTick = 0;
-                    setChanged(level, pos, state);
+                    setChanged(level, blockPos, state);
                 }
-                setChanged(level, pos, state);
+                setChanged(level, blockPos, state);
                 if (hasCrystallizationFinished()) {
                     this.getCrystallizedGem();
                     this.clearProgress();
-                    setChanged(level, pos, state);
+                    setChanged(level, blockPos, state);
                 }
-                setChanged(level, pos, state);
+                setChanged(level, blockPos, state);
             } else {
                 this.clearProgress();
                 this.machineStatus = MachineStatus.IDLE;
-                setChanged(level, pos, state);
+                setChanged(level, blockPos, state);
             }
         } else if (machineStatus.isPaused()) {
             energyState = MachineStatus.EnergyState.INSERTING;
             addEnergy();
-            setChanged(level, pos, state);
+            setChanged(level, blockPos, state);
         } else {
-            if((energyAmount() < 1_000_000 && hasEnergySource())) {
+            if((energyAmount() < 10_000_000 && hasEnergySource())) {
                 energyState = MachineStatus.EnergyState.INSERTING;
                 addEnergy();
-                setChanged(level, pos, state);
+                setChanged(level, blockPos, state);
             } else {
                 energyState = MachineStatus.EnergyState.IDLE;
-                setChanged(level, pos, state);
+                setChanged(level, blockPos, state);
             }
         }
 
         validateEnergyAmount(ENERGY_SOURCE_SLOT);
         validateRedstoneAmount(REDSTONE_SLOT);
         checkForEnoughRadiantDustAndConsumeSingle();
-        setChanged(level, pos, state);
+        setChanged(level, blockPos, state);
     }
 
     @Override
@@ -322,25 +306,6 @@ public class GemCrystallizerBlockEntity extends AbstractGemMachineBlockEntity<Ge
             return c;
         }
         return CrystallizationGemstones.NONE;
-    }
-
-    @Override
-    protected void validateEnergyAmount(int energySlot) {
-        if(energyAmount() > 1000000) {
-            energyStorage().amount = 1000000;
-        }
-
-        long energy = this.energyAmount();
-
-        long [] milestones = {100000, 200000, 300000, 400000, 500000, 600000, 700000, 800000, 900000, 1000000};
-
-        for(long milestone : milestones) {
-            if(energy >= milestone && previousRemovedEnergyMilestone < milestone) {
-                this.removeItem(energySlot, 1);
-                previousRemovedEnergyMilestone = milestone;
-                break;
-            }
-        }
     }
 
     private void changeState() {

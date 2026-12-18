@@ -20,11 +20,18 @@ import org.cobra.moreores.world.block.entity.gem.machine.AbstractGemMachineBlock
 import org.joml.Matrix3x2fStack;
 import org.lwjgl.glfw.GLFW;
 
+import java.util.List;
+
 public abstract class AbstractGemMachineScreen<T extends AbstractGemMachineBlockEntity<?>, Menu extends AbstractGemMachineMenu<T>> extends AbstractContainerScreen<Menu> {
     private static final int TEXTURE_WIDTH = 256;
     private static final int TEXTURE_HEIGHT = 256;
 
     ItemStack previewResultStack = ItemStack.EMPTY;
+
+    private static final Identifier EMPTY_INGOT_TEXTURE = MoreOresModInitializer.id("container/slot/empty_ingot");
+    private static final Identifier EMPTY_BLOCK_TEXTURE = MoreOresModInitializer.id("container/slot/empty_block");
+    private static final Identifier ENERGY_INGOT_FADED_TEXTURE = MoreOresModInitializer.id("container/slot/energy_ingot_faded");
+    private static final Identifier ENERGY_BLOCK_FADED_TEXTURE = MoreOresModInitializer.id("container/slot/energy_block_faded");
 
     protected final Identifier SLOT_HIGHLIGHT_BACK_SPRITE_ = MoreOresModInitializer.id("container/slot_highlight_back");
     protected final Identifier SLOT_HIGHLIGHT_FRONT_SPRITE_ = MoreOresModInitializer.id("container/slot_highlight_front");
@@ -212,6 +219,10 @@ public abstract class AbstractGemMachineScreen<T extends AbstractGemMachineBlock
         extractBackground(extractor, mouseX, mouseY, delta);
         super.extractContents(extractor, mouseX, mouseY, delta);
         extractTooltip(extractor, mouseX, mouseY);
+    }
+
+    protected List<Identifier> getEnergyIngotSlotTexture() {
+        return List.of(EMPTY_INGOT_TEXTURE, ENERGY_INGOT_FADED_TEXTURE, EMPTY_BLOCK_TEXTURE, ENERGY_BLOCK_FADED_TEXTURE);
     }
 
     public void setPreviewResultStack(ItemStack previewResultStack) {

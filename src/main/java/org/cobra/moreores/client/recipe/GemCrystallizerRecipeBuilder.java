@@ -39,7 +39,7 @@ public class GemCrystallizerRecipeBuilder {
     }
 
     public static GemCrystallizerRecipeBuilder createQuartsidian() {
-        return new GemCrystallizerRecipeBuilder(Ingredient.of(Items.QUARTZ), Ingredient.of(Blocks.OBSIDIAN.asItem()), new ItemStackTemplate(Blocks.OBSIDIAN.asItem()), RecipeCategory.MISC);
+        return new GemCrystallizerRecipeBuilder(Ingredient.of(Items.QUARTZ), Ingredient.of(Blocks.OBSIDIAN.asItem()), new ItemStackTemplate(ModItems.QUARTSIDIAN), RecipeCategory.MISC);
     }
 
     public GemCrystallizerRecipeBuilder criterion(String name, Criterion<?> criterion) {

@@ -11,8 +11,11 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.CommonColors;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
 import org.cobra.moreores.MoreOresModInitializer;
 import org.cobra.moreores.world.block.entity.gem.machine.GemCrystallizerBlockEntity;
+import org.joml.Matrix3x2fStack;
 
 import java.util.List;
 
@@ -20,12 +23,11 @@ import java.util.List;
 public class GemCrystallizerScreen extends AbstractGemMachineScreen<GemCrystallizerBlockEntity, GemCrystallizerMenu> {
     private static final int TEXTURE_WIDTH = 256;
     private static final int TEXTURE_HEIGHT = 256;
-    
     private static final Identifier TEXTURE = MoreOresModInitializer.id("textures/gui/container/gem_crystallizer/gem_crystallizer_gui.png");
-    private static final Identifier START_BUTTON = MoreOresModInitializer.id("textures/gui/container/button/start.png");
-    private static final Identifier PAUSE_BUTTON = MoreOresModInitializer.id("textures/gui/container/button/pause.png");
-    private static final Identifier RESUME_BUTTON = MoreOresModInitializer.id("textures/gui/container/button/resume.png");
-    private static final Identifier STOP_BUTTON = MoreOresModInitializer.id("textures/gui/container/button/stop.png");
+    private static final Identifier START_BUTTON = MoreOresModInitializer.id("textures/gui/container/button/start.png"),
+            PAUSE_BUTTON = MoreOresModInitializer.id("textures/gui/container/button/pause.png"),
+            RESUME_BUTTON = MoreOresModInitializer.id("textures/gui/container/button/resume.png"),
+            STOP_BUTTON = MoreOresModInitializer.id("textures/gui/container/button/stop.png");
 
     private static final Identifier EMPTY_RUBY_TEXTURE = MoreOresModInitializer.id("container/slot/empty_ruby");
     private static final Identifier EMPTY_SAPPHIRE_TEXTURE = MoreOresModInitializer.id("container/slot/empty_sapphire");
@@ -41,8 +43,8 @@ public class GemCrystallizerScreen extends AbstractGemMachineScreen<GemCrystalli
     private final CyclingSlotBackground inputBeforeIngotSlotIcon = new CyclingSlotBackground(0);
     private final CyclingSlotBackground inputAfterIngotSlotIcon = new CyclingSlotBackground(1);
 
-    public GemCrystallizerScreen(GemCrystallizerMenu handler, Inventory inventory, Component title) {
-        super(handler, inventory, title, 207, 196);
+    public GemCrystallizerScreen(GemCrystallizerMenu menu, Inventory inventory, Component title) {
+        super(menu, inventory, title, 207, 196);
     }
 
     @Override
@@ -111,14 +113,40 @@ public class GemCrystallizerScreen extends AbstractGemMachineScreen<GemCrystalli
     }
 
     @Override
-    protected void extractProgressArrow(GuiGraphicsExtractor context, int x, int y) {
+    protected void containerTick() {
+        super.containerTick();
+        this.energyIngotSlotIcon.tick(getEnergyIngotSlotTexture());
+        this.inputBeforeIngotSlotIcon.tick(getInputSlotTexture());
+        this.inputAfterIngotSlotIcon.tick(getInputSlotTexture());
+    }
+
+    private List<Identifier> getInputSlotTexture() {
+        return List.of(EMPTY_RUBY_TEXTURE, EMPTY_SAPPHIRE_TEXTURE, EMPTY_GARNET_TEXTURE, EMPTY_KYAWTHUITE_TEXTURE,
+                EMPTY_PERIDOT_TEXTURE, EMPTY_JADE_TEXTURE, EMPTY_PYROPE_TEXTURE, EMPTY_RADIANT_TEXTURE, EMPTY_QUARTZ_TEXTURE);
+    }
+
+    @Override
+    protected void extractProgressArrow(GuiGraphicsExtractor extractor, int leftPos, int topPos) {
         if(this.menu.isCrystallizing()) {
-            context.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x + 70, y + 41, 207, 0, 11, this.menu.progressGetter(), TEXTURE_WIDTH, TEXTURE_HEIGHT);
+            extractor.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos + 70, topPos + 41, 207, 0, 11, this.menu.progressGetter(), TEXTURE_WIDTH, TEXTURE_HEIGHT);
         }
     }
 
     @Override
-    protected void extractRedstoneStorage(GuiGraphicsExtractor graphics, int leftPos, int topPos) {
+    public void extractBackground(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float delta) {
+        super.extractBackground(extractor, mouseX, mouseY, delta);
+        renderRadiantDust(extractor, this.leftPos, this.topPos);
+        if(this.menu.getBlockEntity().energyStack().isEmpty()) {
+            this.energyIngotSlotIcon.extractRenderState(this.menu, extractor, delta, this.leftPos, this.topPos);
+        }
+        if(this.menu.getBlockEntity().ingredientStack().isEmpty() && this.menu.getBlockEntity().ingredientAfterStack().isEmpty()) {
+            this.inputBeforeIngotSlotIcon.extractRenderState(this.menu, extractor, delta, this.leftPos, this.topPos);
+            this.inputAfterIngotSlotIcon.extractRenderState(this.menu, extractor, delta, this.leftPos, this.topPos);
+        }
+    }
+
+    @Override
+    protected void extractRedstoneStorage(GuiGraphicsExtractor extractor, int leftPos, int topPos) {
         int k = menu.getRedstoneDust();
         int l = Mth.clamp((k * 16 + 10000 - 1) / 10000, 0, 16);
 
@@ -126,37 +154,7 @@ public class GemCrystallizerScreen extends AbstractGemMachineScreen<GemCrystalli
         int startY = topPos + 79;
         int endY = topPos + 83;
 
-        graphics.fillGradient(startX, startY, startX + l, endY, CommonColors.RED, -7667712);
-    }
-
-    @Override
-    protected void containerTick() {
-        super.containerTick();
-        this.energyIngotSlotIcon.tick(getEnergyIngotSlotTexture());
-        this.inputBeforeIngotSlotIcon.tick(getBothInputSlotTexture());
-        this.inputAfterIngotSlotIcon.tick(getBothInputSlotTexture());
-    }
-
-    private List<Identifier> getEnergyIngotSlotTexture() {
-        return List.of(MoreOresModInitializer.id("container/slot/empty_ingot"), MoreOresModInitializer.id("container/slot/energy_ingot_faded"));
-    }
-
-    private List<Identifier> getBothInputSlotTexture() {
-        return List.of(EMPTY_RUBY_TEXTURE, EMPTY_SAPPHIRE_TEXTURE, EMPTY_GARNET_TEXTURE, EMPTY_KYAWTHUITE_TEXTURE,
-                EMPTY_PERIDOT_TEXTURE, EMPTY_JADE_TEXTURE, EMPTY_PYROPE_TEXTURE, EMPTY_RADIANT_TEXTURE, EMPTY_QUARTZ_TEXTURE);
-    }
-    
-    @Override
-    public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-        super.extractBackground(context, mouseX, mouseY, delta);
-        renderRadiantDust(context, this.leftPos, this.topPos);
-        if(this.menu.getBlockEntity().energyStack().isEmpty()) {
-            this.energyIngotSlotIcon.extractRenderState(this.menu, context, delta, this.leftPos, this.topPos);
-        }
-        if(this.menu.getBlockEntity().ingredientStack().isEmpty() && this.menu.getBlockEntity().ingredientAfterStack().isEmpty()) {
-            this.inputBeforeIngotSlotIcon.extractRenderState(this.menu, context, delta, this.leftPos, this.topPos);
-            this.inputAfterIngotSlotIcon.extractRenderState(this.menu, context, delta, this.leftPos, this.topPos);
-        }
+        extractor.fillGradient(startX, startY, startX + l, endY, CommonColors.RED, -7667712);
     }
 
     private void renderRadiantDust(GuiGraphicsExtractor context, int x, int y) {
@@ -168,32 +166,33 @@ public class GemCrystallizerScreen extends AbstractGemMachineScreen<GemCrystalli
     }
 
     @Override
-    protected void extractEnergyStorage(GuiGraphicsExtractor context, int x, int y) {
+    protected void extractEnergyStorage(GuiGraphicsExtractor extractor, int leftPos, int topPos) {
         int energyBarSize = Mth.ceil(this.menu.getEnergyPercent() * 44);
 
-        int startY = y + 43 + 44 - energyBarSize;
-        int endY = y + 43 + 44;
+        int startY = topPos + 43 + 44 - energyBarSize;
+        int endY = topPos + 43 + 44;
 
-        int barX1 = x + 13;
+        int barX1 = leftPos + 13;
         int barX2 = barX1 + 16;
 
-        context.fillGradient(barX1, startY, barX2, endY, CommonColors.DARK_PURPLE, CommonColors.RED);
+        extractor.fillGradient(barX1, startY, barX2, endY, CommonColors.DARK_PURPLE, CommonColors.RED);
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-        super.extractContents(context, mouseX, mouseY, delta);
+    public void extractContents(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float delta) {
+        extractBackground(extractor, mouseX, mouseY, delta);
+        super.extractContents(extractor, mouseX, mouseY, delta);
         int energyBarSize = Mth.ceil(this.menu.getEnergyPercent() * 44);
         int k = Mth.clamp((18 * menu.getDustCount() + 10000 - 1) / 10000, 0, 18);
-        int redstoneBarWidth = Mth.clamp((menu.getRedstoneDust() * 16 + 10000 - 1) / 10000, 0, 16);
+        int l = Mth.clamp((menu.getRedstoneDust() * 16 + 10000 - 1) / 10000, 0, 16);
         if (isHovering(13, 43 + 44 - energyBarSize, 16, energyBarSize, mouseX, mouseY)) {
-            context.setTooltipForNextFrame(this.font, Component.literal(this.menu.getEnergy() + " / " + this.menu.getEnergyCap() + " J").withStyle(ChatFormatting.DARK_AQUA, ChatFormatting.BOLD), mouseX, mouseY);
+            extractor.setTooltipForNextFrame(this.font, Component.literal(this.menu.getEnergy() + " / " + this.menu.getEnergyCap() + " J").withStyle(ChatFormatting.DARK_AQUA, ChatFormatting.BOLD), mouseX, mouseY);
         }
-        if (isHovering(38 + 18 - k, 97, k, 4, mouseX, mouseY)) {
-            context.setTooltipForNextFrame(this.font, Component.literal(this.menu.getDustCount() + " Particles").withStyle(ChatFormatting.RED),  mouseX, mouseY);
+        if (isHovering(38, 97, k, 4, mouseX, mouseY)) {
+            extractor.setTooltipForNextFrame(this.font, Component.literal(this.menu.getDustCount() + " Particles").withStyle(ChatFormatting.RED), mouseX, mouseY);
         }
-        if (isHovering(92, 79, redstoneBarWidth, 4, mouseX, mouseY)) {
-            context.setTooltipForNextFrame(this.font, Component.literal(this.menu.getRedstoneDust() + " Particles").withStyle(ChatFormatting.RED), mouseX, mouseY);
+        if (isHovering(92, 79, l, 4, mouseX, mouseY)) {
+            extractor.setTooltipForNextFrame(this.font, Component.literal(this.menu.getRedstoneDust() + " Particles").withStyle(ChatFormatting.RED), mouseX, mouseY);
         }
     }
 }

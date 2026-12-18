@@ -3,6 +3,6 @@
   "gemAfter": "minecraft:obsidian",
   "gemBefore": "minecraft:quartz",
   "infusedGem": {
-    "id": "minecraft:obsidian"
+    "id": "moreores:quartsidian"
   }
 }

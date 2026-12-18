@@ -162,7 +162,7 @@ public class FluidWidget implements Renderable, LayoutElement {
             return this;
         }
 
-        public Creator bounds(int x, int y, int width, int height) {
+        public Creator boundingBox(int x, int y, int width, int height) {
             this.x = x;
             this.y = y;
             this.width = width;

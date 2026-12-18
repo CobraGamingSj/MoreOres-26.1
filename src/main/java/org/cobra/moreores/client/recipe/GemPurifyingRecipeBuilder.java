@@ -17,23 +17,23 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 
-public class GemPolishingRecipeBuilder {
+public class GemPurifyingRecipeBuilder {
     private final Ingredient ingredient;
     private final ItemStackTemplate output;
     private final RecipeCategory category;
     private final Map<String, Criterion<?>> criterion = new LinkedHashMap<>();
 
-    public GemPolishingRecipeBuilder(Ingredient ingredient, ItemStackTemplate output, RecipeCategory category) {
+    public GemPurifyingRecipeBuilder(Ingredient ingredient, ItemStackTemplate output, RecipeCategory category) {
         this.ingredient = ingredient;
         this.output = output;
         this.category = category;
     }
 
-    public static GemPolishingRecipeBuilder create(Ingredient ingredient, ItemStackTemplate result, RecipeCategory category) {
-        return new GemPolishingRecipeBuilder(ingredient, result, category);
+    public static GemPurifyingRecipeBuilder create(Ingredient ingredient, ItemStackTemplate result, RecipeCategory category) {
+        return new GemPurifyingRecipeBuilder(ingredient, result, category);
     }
 
-    public GemPolishingRecipeBuilder criterion(String name, Criterion<?> criterion) {
+    public GemPurifyingRecipeBuilder criterion(String name, Criterion<?> criterion) {
         this.criterion.put(name, criterion);
         return this;
     }

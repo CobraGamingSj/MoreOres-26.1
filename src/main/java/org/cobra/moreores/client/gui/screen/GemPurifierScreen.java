@@ -21,24 +21,24 @@ import java.util.List;
 public class GemPurifierScreen extends AbstractGemMachineScreen<GemPurifierBlockEntity, GemPurifierMenu> {
     private static final int TEXTURE_WIDTH = 256;
     private static final int TEXTURE_HEIGHT = 256;
-    private static final Identifier TEXTURE = MoreOresModInitializer.id("textures/gui/container/gem_purifier/gem_purifier_gui_test.png");
-    private static final Identifier START_BUTTON = MoreOresModInitializer.id("textures/gui/container/button/start.png");
-    private static final Identifier PAUSE_BUTTON = MoreOresModInitializer.id("textures/gui/container/button/pause.png");
-    private static final Identifier RESUME_BUTTON = MoreOresModInitializer.id("textures/gui/container/button/resume.png");
-    private static final Identifier STOP_BUTTON = MoreOresModInitializer.id("textures/gui/container/button/stop.png");
+    private static final Identifier TEXTURE = MoreOresModInitializer.id("textures/gui/container/gem_purifier/gem_purifier_gui.png");
+    private static final Identifier START_BUTTON = MoreOresModInitializer.id("textures/gui/container/button/start.png"),
+            PAUSE_BUTTON = MoreOresModInitializer.id("textures/gui/container/button/pause.png"),
+            RESUME_BUTTON = MoreOresModInitializer.id("textures/gui/container/button/resume.png"),
+            STOP_BUTTON = MoreOresModInitializer.id("textures/gui/container/button/stop.png");
 
     private final CyclingSlotBackground energyIngotSlotIcon = new CyclingSlotBackground(2);
     private final CyclingSlotBackground inputSlotIcon = new CyclingSlotBackground(0);
-    
+
     public GemPurifierScreen(GemPurifierMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, 226, 201);
     }
 
     @Override
-    public void init() {
+    protected void init() {
         super.init();
 
-        addRenderableOnly(FluidWidget.creator(menu.getBlockEntity().fluidStorage).bounds(this.leftPos + 10, this.topPos + 42, 20, 44).posSupplier(menu.getBlockEntity()::getBlockPos).create());
+        addRenderableOnly(FluidWidget.creator(menu.blockEntity.fluidStorage).boundingBox(this.leftPos + 10, this.topPos + 42, 20, 44).posSupplier(menu.blockEntity::getBlockPos).create());
     }
 
     @Override
@@ -113,23 +113,19 @@ public class GemPurifierScreen extends AbstractGemMachineScreen<GemPurifierBlock
         this.inputSlotIcon.tick(getInputSlotTexture());
     }
 
-    private List<Identifier> getEnergyIngotSlotTexture() {
-        return List.of(MoreOresModInitializer.id("container/slot/empty_ingot"), MoreOresModInitializer.id("container/slot/energy_ingot_faded"));
-    }
-
     private List<Identifier> getInputSlotTexture() {
         return List.of(MoreOresModInitializer.id("container/slot/empty_raw_gem"));
     }
-    
+
     @Override
-    public void extractProgressArrow(GuiGraphicsExtractor context, int x, int y) {
+    public void extractProgressArrow(GuiGraphicsExtractor extractor, int leftPos, int topPos) {
         if(this.menu.isPurifying()) {
-            context.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x + 83, y + 31, 226, 0, 10, this.menu.progressGetter(), TEXTURE_WIDTH, TEXTURE_HEIGHT);
+            extractor.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos + 83, topPos + 31, 226, 0, 10, this.menu.progressGetter(), TEXTURE_WIDTH, TEXTURE_HEIGHT);
         }
     }
 
     @Override
-    protected void extractRedstoneStorage(GuiGraphicsExtractor graphics, int leftPos, int topPos) {
+    protected void extractRedstoneStorage(GuiGraphicsExtractor extractor, int leftPos, int topPos) {
         int k = menu.getRedstoneDust();
         int l = Mth.clamp((k * 16 + 10000 - 1) / 10000, 0, 16);
 
@@ -137,40 +133,40 @@ public class GemPurifierScreen extends AbstractGemMachineScreen<GemPurifierBlock
         int startY = topPos + 53;
         int endY = topPos + 57;
 
-        graphics.fillGradient(startX, startY, startX + l, endY, CommonColors.RED, -7667712);
+        extractor.fillGradient(startX, startY, startX + l, endY, CommonColors.RED, CommonColors.SOFT_RED);
     }
 
     @Override
-    public void extractEnergyStorage(GuiGraphicsExtractor context, int x, int y) {
-        int energyBarSize = Mth.ceil(this.menu.getEnergyPercent() * 44);
-        int gradientStart = CommonColors.BLUE;
-        int gradientEnd = CommonColors.GREEN;
-        context.fillGradient(x + 40, y + 42 + 44 - energyBarSize, x + 40 + 16, y + 42 + 44, gradientStart, gradientEnd);
-    }
-
-    @Override
-    public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-        super.extractBackground(context, mouseX, mouseY, delta);
+    public void extractBackground(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float delta) {
+        super.extractBackground(extractor, mouseX, mouseY, delta);
         if(this.menu.getBlockEntity().energyStack().isEmpty()) {
-            this.energyIngotSlotIcon.extractRenderState(this.menu, context, delta, this.leftPos, this.topPos);
+            this.energyIngotSlotIcon.extractRenderState(this.menu, extractor, delta, this.leftPos, this.topPos);
         }
         if(this.menu.getBlockEntity().ingredientStack().isEmpty()) {
-            this.inputSlotIcon.extractRenderState(this.menu, context, delta, this.leftPos, this.topPos);
+            this.inputSlotIcon.extractRenderState(this.menu, extractor, delta, this.leftPos, this.topPos);
         }
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-        extractBackground(context, mouseX, mouseY, delta);
-        super.extractContents(context, mouseX, mouseY, delta);
-        extractTooltip(context, mouseX, mouseY);
+    public void extractEnergyStorage(GuiGraphicsExtractor extractor, int leftPos, int topPos) {
+        int energyBarSize = Mth.ceil(this.menu.getEnergyPercent() * 44);
+        int gradientStart = CommonColors.BLUE;
+        int gradientEnd = CommonColors.HIGH_CONTRAST_DIAMOND;
+        extractor.fillGradient(leftPos + 40, topPos + 42 + 44 - energyBarSize, leftPos + 40 + 16, topPos + 42 + 44, gradientStart, gradientEnd);
+    }
+
+    @Override
+    public void extractContents(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float delta) {
+        extractBackground(extractor, mouseX, mouseY, delta);
+        super.extractContents(extractor, mouseX, mouseY, delta);
+        extractTooltip(extractor, mouseX, mouseY);
         int energyBarSize = Mth.ceil(this.menu.getEnergyPercent() * 44);
         int redstoneBarWidth = Mth.clamp((menu.getRedstoneDust() * 16 + 10000 - 1) / 10000, 0, 16);
         if (isHovering(40, 42 + 44 - energyBarSize, 16, energyBarSize, mouseX, mouseY)) {
-            context.setTooltipForNextFrame(this.font, Component.literal(this.menu.getEnergy() + " / " + this.menu.getEnergyCap() + " J").withStyle(ChatFormatting.DARK_AQUA, ChatFormatting.BOLD), mouseX, mouseY);
+            extractor.setTooltipForNextFrame(this.font, Component.literal(this.menu.getEnergy() + " / " + this.menu.getEnergyCap() + " J").withStyle(ChatFormatting.DARK_AQUA, ChatFormatting.BOLD), mouseX, mouseY);
         }
         if (isHovering(109, 53, redstoneBarWidth, 4, mouseX, mouseY)) {
-            context.setTooltipForNextFrame(this.font, Component.literal(this.menu.getRedstoneDust() + " Particles").withStyle(ChatFormatting.RED), mouseX, mouseY);
+            extractor.setTooltipForNextFrame(this.font, Component.literal(this.menu.getRedstoneDust() + " Particles").withStyle(ChatFormatting.RED), mouseX, mouseY);
         }
     }
 }
