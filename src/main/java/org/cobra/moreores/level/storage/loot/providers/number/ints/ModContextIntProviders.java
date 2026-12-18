@@ -16,8 +16,8 @@ public class ModContextIntProviders {
     public static final ResourceKey<ContextIntProvider> COOKING_TIME_ENERGY_INGOT = of("cooking/time_energy_ingot");
     public static final ResourceKey<ContextIntProvider> COOKING_TIME_ENERGY_BLOCK = of("cooking/time_energy_block");
 
-    private static ResourceKey<ContextIntProvider> of(final String location) {
-        return ResourceKey.create(Registries.CONTEXT_INT_PROVIDER, MoreOresModInitializer.id(location));
+    private static ResourceKey<ContextIntProvider> of(final String id) {
+        return ResourceKey.create(Registries.CONTEXT_INT_PROVIDER, MoreOresModInitializer.id(id));
     }
 
     public static void bootstrap(BootstrapContext<ContextIntProvider> context) {

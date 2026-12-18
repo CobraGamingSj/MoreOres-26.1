@@ -42,7 +42,7 @@ public class ModVillagerProfessions {
     }
 
     private static PoiType registerPoi(String id, Block block) {
-        return PoiTypes.register(JEWEL_POI, Set.of(block.defaultBlockState()), 1, 1).value();
+        return PoiTypes.register(poiKey(id), Set.of(block.defaultBlockState()), 1, 1).value();
     }
 
     private static ResourceKey<PoiType> poiKey(String id) {

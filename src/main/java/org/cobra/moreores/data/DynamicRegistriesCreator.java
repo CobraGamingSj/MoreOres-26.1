@@ -20,7 +20,7 @@ public class DynamicRegistriesCreator extends FabricDynamicRegistryProvider {
         entries.addAll(registries.lookupOrThrow(Registries.ENCHANTMENT));
         entries.addAll(registries.lookupOrThrow(Registries.TRADE_SET));
         entries.addAll(registries.lookupOrThrow(Registries.VILLAGER_TRADE));
-        entries.addAll(registries.lookupOrThrow(Registries.CONTEXT_INT_PROVIDER));
+//        entries.addAll(registries.lookupOrThrow(Registries.CONTEXT_INT_PROVIDER));
     }
 
     @Override

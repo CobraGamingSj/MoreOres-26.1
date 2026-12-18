@@ -38,7 +38,7 @@ public class GemCrystallizerRecipeBuilder {
     }
 
     public static GemCrystallizerRecipeBuilder quartsidian() {
-        return new GemCrystallizerRecipeBuilder(Ingredient.of(Items.QUARTZ), Ingredient.of(Blocks.OBSIDIAN.asItem()), new ItemStackTemplate(Blocks.OBSIDIAN.asItem()), RecipeCategory.MISC);
+        return new GemCrystallizerRecipeBuilder(Ingredient.of(Items.QUARTZ), Ingredient.of(Blocks.OBSIDIAN.asItem()), new ItemStackTemplate(ModItems.QUARTSIDIAN), RecipeCategory.MISC);
     }
 
     public GemCrystallizerRecipeBuilder unlocks(String name, Criterion<?> criterion) {
@@ -49,7 +49,6 @@ public class GemCrystallizerRecipeBuilder {
     public void save(RecipeOutput output, String name) {
         ResourceKey<Recipe<?>> recipeId = ResourceKey.create(Registries.RECIPE, MoreOresModInitializer.id(name + "_crystallizing"));
         GemCrystallizerRecipe recipe = new GemCrystallizerRecipe(this.ingredientBefore, this.ingredientAfter, this.output);
-//        output.accept(recipeId, recipe, recipeUnlockAdvancementBuilder.build(output, recipeId, recipeId.identifier().withPrefix("recipes/" + this.category.getFolderName() + "/")));
         output.accept(recipeId, recipe, recipeUnlockAdvancementBuilder.build(output, recipeId, RecipeCategory.MISC));
     }
 }

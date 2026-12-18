@@ -17,7 +17,7 @@
 //import java.util.List;
 //
 //public class GemPurifierCategory implements DisplayCategory<GemPurifierDisplay> {
-//    public static final Identifier TEXTURE = MoreOresModInitializer.id("textures/gui/container/gem_purifier/gem_purifier_gui_test.png");
+//    public static final Identifier TEXTURE = MoreOresModInitializer.id("textures/gui/container/gem_purifier/gem_purifier_gui.png");
 //
 //    @Override
 //    public CategoryIdentifier<? extends GemPurifierDisplay> getCategoryIdentifier() {
