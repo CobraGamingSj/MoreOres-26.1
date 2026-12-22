@@ -23,6 +23,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import org.cobra.moreores.client.gui.screen.ModMenuType;
 import org.cobra.moreores.core.registry.RewardDataSaver;
+import org.cobra.moreores.data.ModAttachmentTypes;
 import org.cobra.moreores.enchantment.entity.effect.EnchantmentEffects;
 import org.cobra.moreores.level.gen.BiomeModifiers;
 import org.cobra.moreores.networking.ModC2SNetworkRegistries;
@@ -375,6 +376,8 @@ public class MoreOresModInitializer implements ModInitializer {
 
 		//EnchantmentEffects Registry
 		EnchantmentEffects.register();
+
+		ModAttachmentTypes.register();
 	}
 
 
