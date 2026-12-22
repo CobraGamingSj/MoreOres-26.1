@@ -11,11 +11,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.CommonColors;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.ItemStack;
 import org.cobra.moreores.MoreOresModInitializer;
 import org.cobra.moreores.world.block.entity.gem.machine.GemCrystallizerBlockEntity;
-import org.joml.Matrix3x2fStack;
 
 import java.util.List;
 
@@ -127,7 +124,7 @@ public class GemCrystallizerScreen extends AbstractGemMachineScreen<GemCrystalli
 
     @Override
     protected void extractProgressArrow(GuiGraphicsExtractor extractor, int leftPos, int topPos) {
-        if(this.menu.isPolishing()) {
+        if(this.menu.isCrystallizing()) {
             extractor.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos + 70, topPos + 41, 207, 0, 11, this.menu.progressGetter(), TEXTURE_WIDTH, TEXTURE_HEIGHT);
         }
     }

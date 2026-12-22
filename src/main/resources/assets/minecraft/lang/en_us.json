@@ -1,0 +1,21 @@
+{
+  "block.minecraft.crafting_table": "I can make stuff",
+  "block.minecraft.furnace": "I can cook good stuff",
+  "container.blast_furnace": "Furnace to cook metals",
+  "container.furnace": "Furnace to cook stuff",
+  "block.minecraft.dirt": "Holy Dirt",
+  "block.minecraft.cobblestone": "Sobblectone",
+  "block.minecraft.oak_log": "Diamond Log",
+  "block.minecraft.oak_planks": "Beautiful Oak Planks",
+  "item.minecraft.iron_sword": "Aluminium Sword",
+  "item.minecraft.iron_axe": "Aluminium X",
+  "item.minecraft.iron_pickaxe": "Aluminium PickX",
+  "item.minecraft.stone_sword": "Weak Sword",
+  "item.minecraft.stone_pickaxe": "Poor Pickaxe",
+  "item.minecraft.bread": "Wheat Food",
+  "item.minecraft.porkchop": "Don't kill pigs, you MONSTER!",
+  "item.minecraft.cooked_porkchop": "Bruh, seriously?",
+  "item.minecraft.cooked_beef": "You are evil",
+  "item.minecraft.beef": "Stop killing cows",
+  "advancements.story.mine_stone.title": "Stonessssss"
+}

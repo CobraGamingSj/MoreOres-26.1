@@ -1,7 +1,5 @@
 package org.cobra.moreores.client.gui.screen;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -10,16 +8,13 @@ import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.state.BlockState;
 import org.cobra.moreores.world.block.ModBlocks;
 import org.cobra.moreores.world.block.entity.gem.machine.GemCrystallizerBlockEntity;
 import org.cobra.moreores.world.item.ModItems;
 import org.cobra.moreores.networking.block.data.GemCrystallizerDataSynchronizer;
 import org.cobra.moreores.tags.ModItemTags;
-import team.reborn.energy.api.base.SimpleEnergyStorage;
 
 public class GemCrystallizerMenu extends AbstractGemMachineMenu<GemCrystallizerBlockEntity> {
     private final Container inventory;
@@ -92,7 +87,7 @@ public class GemCrystallizerMenu extends AbstractGemMachineMenu<GemCrystallizerB
         }
     }
 
-    public boolean isPolishing() {
+    public boolean isCrystallizing() {
         return containerData.get(0) > 0;
     }
 
